@@ -1,26 +1,302 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Portrait tablets get the phone art direction in the hero (jewellery above, copy below). */
+@custom-variant tab-portrait (@media (min-width: 48rem) and (max-width: 74.99rem) and (orientation: portrait));
+/* Short landscape screens (e.g. 1366x768 laptops): tighter vertical rhythm. */
+@custom-variant short (@media (min-width: 48rem) and (max-height: 50rem));
+/* Short phones (e.g. 360x740, 375x667): compact hero copy so it clears the jewellery. */
+@custom-variant short-phone (@media (max-width: 47.99rem) and (max-height: 48rem));
+/* A real mouse: hover-only reveals (card heart, "View piece" bar). Touch screens always see the heart. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+/* ------------------------------------------------------------------
+   Mundke Jewels design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  --color-cream: #faf7f2;
+  --color-ivory: #f3eee5;
+  --color-maroon: #5a1a2b;
+  --color-maroon-deep: #45121f;
+  --color-gold: #b8924a;
+  --color-gold-soft: #d4b77f;
+  --color-charcoal: #1f1b1a;
+  --color-muted: #6f6661;
+  --color-line: #e8e1d6;
+  --color-ink: #14100f;
+
+  --font-serif: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-label: 0.28em;
+  --tracking-wordmark: 0.32em;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-xs: 1px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Fixed header geometry: announcement bar + navbar. */
+    --announce-h: 2rem;
+    --nav-h: 4.75rem;
+    --header-h: calc(var(--announce-h) + var(--nav-h));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gold) var(--color-cream);
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+
+  /* Thin custom scrollbar (WebKit/Blink) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-cream);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-gold) 70%, transparent);
+    border: 2px solid var(--color-cream);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------ */
+
+/* Small uppercase label with wide tracking */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Animated underline: draws in from the left, retracts to the right */
+@utility link-underline {
+  position: relative;
+  display: inline-block;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: var(--underline-color, currentColor);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 600ms var(--ease-luxe);
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Thin gold hairline divider */
+@utility hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold) 20%,
+    var(--color-gold) 80%,
+    transparent
+  );
+  opacity: 0.6;
+}
+
+/* Page gutters used across sections */
+@utility container-luxe {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 4rem;
+  }
+}
+
+/* Hide scrollbar on horizontal snap rows (still scrollable) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Scroll indicator: a small gold dot drifting slowly down a 48px hairline */
+@keyframes scroll-dot {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 5px);
+    opacity: 0;
+  }
+}
+@utility animate-scroll-dot {
+  animation: scroll-dot 2.8s var(--ease-luxe) infinite;
+}
+
+/* ------------------------------------------------------------------
+   Accordions: animate native <details> open/close where supported
+   ------------------------------------------------------------------ */
+:root {
+  interpolate-size: allow-keywords;
+}
+.accordion::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 600ms var(--ease-luxe),
+    content-visibility 600ms allow-discrete;
+}
+.accordion[open]::details-content {
+  block-size: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion::details-content {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Long-form text (policies, FAQ answers): quiet, readable rhythm
+   ------------------------------------------------------------------ */
+.prose-luxe {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  max-width: 68ch;
+}
+.prose-luxe > * + * {
+  margin-top: 1.1em;
+}
+.prose-luxe strong {
+  color: var(--color-charcoal);
+  font-weight: 500;
+}
+.prose-luxe a {
+  color: var(--color-charcoal);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 500ms var(--ease-luxe);
+}
+.prose-luxe a:hover {
+  color: var(--color-maroon);
+}
+.prose-luxe ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+.prose-luxe ul > li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.prose-luxe ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.9em;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--color-gold);
+}
+.prose-luxe table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.prose-luxe th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-charcoal);
+  padding: 0 1rem 0.75rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.prose-luxe td {
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--color-line);
 }
