@@ -2,7 +2,7 @@ import { blurMap } from "./blur-map";
 import type { ProductImage } from "./types";
 
 /** Build an Unsplash source URL. Width, quality and format are added by lib/image-loader.ts. */
-export function unsplash(id: string): string {
+function unsplash(id: string): string {
   return `https://images.unsplash.com/photo-${id}`;
 }
 
@@ -12,7 +12,7 @@ export function img(id: string, alt: string): ProductImage {
 }
 
 /** Warm cream placeholder when an id has no generated preview. */
-export const FALLBACK_BLUR =
+const FALLBACK_BLUR =
   "data:image/svg+xml;base64," +
   // 1x1 SVG filled with ivory
   "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiPjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmM2VlZTUiLz48L3N2Zz4=";

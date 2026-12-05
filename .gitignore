@@ -22,9 +22,12 @@
 
 # misc
 .DS_Store
+Thumbs.db
+desktop.ini
 *.pem
 
-# debug
+# debug and logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -43,3 +46,9 @@ next-env.d.ts
 
 # dev emails written when RESEND_API_KEY is unset (lib/email.ts)
 .email-outbox/
+
+# screenshots and audit reports (keep them outside the repo)
+/screenshots/
+/lighthouse/
+*.lighthouse.html
+*.lighthouse.json

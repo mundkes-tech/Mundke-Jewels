@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import { MAX_QUANTITY, lineKey, shippingFor, type CartLine } from "@/lib/cart";
 import type { CatalogItem } from "@/lib/types";
 import { useIsClient } from "@/lib/use-is-client";
-import { useToast } from "../Toast";
+import { useToast } from "../ui/Toast";
 import { dispatch, getState, useStoreState } from "./store";
 
 /** A cart line joined with its live catalogue entry (price and name resolved at render time). */
@@ -20,6 +20,8 @@ interface StoreContextValue {
    * in: render counts and saved state only when true.
    */
   ready: boolean;
+  /** Is a client signed in? null until known. Checkout needs an account; the bag doesn't. */
+  signedIn: boolean | null;
   lines: ResolvedLine[];
   cartCount: number;
   subtotal: number;
@@ -55,16 +57,29 @@ const EMPTY_CATALOG: CatalogItem[] = [];
  * `catalog` is a promise from the root layout (MongoDB read at request time),
  * so the layout's static shell never waits for the database. If it rejects
  * (database unreachable) the store still works, it just cannot show names and
- * prices.
+ * prices. `signedIn` is a promise too, for the same reason.
  */
 export default function StoreProvider({
   catalog: catalogPromise,
+  signedIn: signedInPromise,
   children,
 }: {
   catalog: Promise<CatalogItem[]>;
+  signedIn: Promise<boolean>;
   children: ReactNode;
 }) {
   const state = useStoreState();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    let live = true;
+    signedInPromise.then(
+      (value) => live && setSignedIn(value),
+      () => live && setSignedIn(false),
+    );
+    return () => {
+      live = false;
+    };
+  }, [signedInPromise]);
   const isClient = useIsClient();
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null);
   const ready = isClient && catalog !== null;
@@ -172,6 +187,7 @@ export default function StoreProvider({
   const value = useMemo<StoreContextValue>(
     () => ({
       ready,
+      signedIn,
       lines,
       cartCount,
       subtotal,
@@ -191,7 +207,7 @@ export default function StoreProvider({
       closeMiniCart,
       notify,
     }),
-    [ready, lines, cartCount, subtotal, wishlist, wishlistIds, bagPulse, getItem, addToCart, setQuantity, removeLine, toggleWishlist, removeFromWishlist, moveToBag, miniCartOpen, openMiniCart, closeMiniCart, notify],
+    [ready, signedIn, lines, cartCount, subtotal, wishlist, wishlistIds, bagPulse, getItem, addToCart, setQuantity, removeLine, toggleWishlist, removeFromWishlist, moveToBag, miniCartOpen, openMiniCart, closeMiniCart, notify],
   );
 
   return (

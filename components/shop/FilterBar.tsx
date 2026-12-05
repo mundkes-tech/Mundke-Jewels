@@ -66,7 +66,7 @@ export default function FilterBar({ filters, count }: FilterBarProps) {
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className={`eyebrow flex h-11 items-center gap-3 text-[0.62rem] lg:hidden ${active > 0 ? "text-gold" : "text-charcoal"}`}
+          className={`eyebrow flex h-11 items-center gap-3 text-[0.62rem] lg:hidden ${active > 0 ? "text-gold-ink" : "text-charcoal"}`}
         >
           <SlidersHorizontal aria-hidden strokeWidth={1} className="size-4" />
           <span>
@@ -166,7 +166,7 @@ function Dropdown({
         aria-controls={panelId}
         onClick={onToggle}
         className={`group/dd eyebrow flex h-11 items-center gap-2 px-4 text-[0.62rem] transition-colors duration-500 ${
-          lit ? "text-gold" : "text-charcoal"
+          lit ? "text-gold-ink" : "text-charcoal"
         }`}
       >
         <span
@@ -218,7 +218,7 @@ function Dropdown({
                       <Check
                         aria-hidden
                         strokeWidth={1.3}
-                        className={`size-4 text-gold transition-opacity ${selected ? "opacity-100" : "opacity-0"}`}
+                        className={`size-4 text-gold-ink transition-opacity ${selected ? "opacity-100" : "opacity-0"}`}
                       />
                     </button>
                   </li>

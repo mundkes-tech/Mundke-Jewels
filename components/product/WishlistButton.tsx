@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { useStore } from "./store/StoreProvider";
+import { useStore } from "../store/StoreProvider";
 
 /**
  * Heart toggle on product cards: gold when saved, with a toast.
@@ -37,7 +37,7 @@ export default function WishlistButton({
         aria-hidden
         strokeWidth={variant === "bare" ? 1 : 1.1}
         className={`size-[18px] transition-[transform,color,fill] duration-500 ease-[var(--ease-luxe)] group-active/heart:scale-90 ${
-          saved ? "scale-110 fill-gold text-gold" : "fill-transparent"
+          saved ? "scale-110 fill-gold text-gold-ink" : "fill-transparent"
         }`}
       />
     </button>

@@ -13,7 +13,7 @@ export default function MapPlaceholder({ className = "" }: { className?: string 
       rel="noopener noreferrer"
       className={`group relative block aspect-[4/3] overflow-hidden bg-ivory focus-visible:outline-offset-4 ${className}`}
     >
-      <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full text-gold">
+      <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full text-gold-ink">
         <g fill="none" stroke="currentColor" strokeLinecap="round">
           {/* Minor lanes */}
           <g strokeWidth="0.6" opacity="0.28">

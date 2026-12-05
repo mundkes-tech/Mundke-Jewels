@@ -1,13 +1,13 @@
 /*
  * Demo-store notice, shown in the footer and on /checkout.
  * To remove it everywhere: set SHOW_TEST_MODE_NOTE to false (or delete this
- * file and its two usages in components/Footer.tsx and components/checkout/CheckoutView.tsx).
+ * file and its two usages in components/layout/Footer.tsx and components/checkout/CheckoutView.tsx).
  */
-export const SHOW_TEST_MODE_NOTE = true;
+const SHOW_TEST_MODE_NOTE = true;
 
 export default function TestModeNote({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
   if (!SHOW_TEST_MODE_NOTE) return null;
-  const colours = tone === "dark" ? "text-cream/45 [&_strong]:text-cream/70" : "text-muted [&_strong]:text-charcoal/80";
+  const colours = tone === "dark" ? "text-cream/55 [&_strong]:text-cream/70" : "text-muted [&_strong]:text-charcoal/80";
   return (
     <p className={`flex items-baseline gap-3 text-[0.7rem] leading-relaxed tracking-[0.06em] ${colours} ${className}`}>
       <span aria-hidden className="h-px w-5 shrink-0 translate-y-[-0.25em] bg-gold/70" />

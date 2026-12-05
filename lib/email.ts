@@ -19,7 +19,7 @@ import type { RenderedEmail } from "./emails/layout";
  *  - OWNER_EMAIL     where order and enquiry notifications go
  */
 
-export const DEFAULT_FROM = "Mundke Jewels <onboarding@resend.dev>";
+const DEFAULT_FROM = "Mundke Jewels <onboarding@resend.dev>";
 
 export type SendResult = { ok: true; id: string } | { ok: false; skipped?: true; error: string };
 
@@ -35,7 +35,7 @@ function client(): Resend | null {
 const WEBMAIL = /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|icloud|me|proton|protonmail|rediffmail)\.[a-z.]+>?$/i;
 let warnedWebmail = false;
 
-export function emailFrom(): string {
+function emailFrom(): string {
   const configured = process.env.EMAIL_FROM?.trim();
   if (!configured) return DEFAULT_FROM;
   if (WEBMAIL.test(configured)) {

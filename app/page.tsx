@@ -7,8 +7,10 @@ import InstagramGallery from "@/components/home/InstagramGallery";
 import ProductRow from "@/components/home/ProductRow";
 import Testimonials from "@/components/home/Testimonials";
 import WhyMundke from "@/components/home/WhyMundke";
+import JsonLd from "@/components/ui/JsonLd";
 import { editorial } from "@/lib/images";
 import { getBestsellers, getCategories, getNewArrivals } from "@/lib/products";
+import { organizationJsonLd } from "@/lib/seo";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 const HOME_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
@@ -29,6 +31,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <Hero />
       <BrandStatement />
       <CategoryShowcase categories={categories} />

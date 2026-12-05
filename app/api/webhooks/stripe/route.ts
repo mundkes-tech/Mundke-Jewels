@@ -17,6 +17,9 @@ import { getStripe } from "@/lib/stripe";
  *    and stock decremented (one transaction, exactly once; see lib/orders.ts)
  *  - checkout.session.expired → order cancelled
  * Every transition is a conditional update on "pending", so replays are no-ops.
+ * An order is only marked paid when it exists, has a userId, and the session's
+ * metadata.userId matches it; anything else is logged and acknowledged (200)
+ * without changing the order, stock or sending email.
  * Once an order is paid, the customer confirmation and owner notification are
  * sent, each exactly once (claimed on the order; see lib/order-emails.ts).
  * Email never affects the response: failures are logged and Stripe still gets 200.

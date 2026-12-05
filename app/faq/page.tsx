@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import AccordionItem from "@/components/Accordion";
-import Button from "@/components/Button";
-import FadeIn from "@/components/FadeIn";
+import AccordionItem from "@/components/ui/Accordion";
+import Button from "@/components/ui/Button";
+import FadeIn from "@/components/ui/FadeIn";
 import PageHeader from "@/components/content/PageHeader";
 import SampleNote from "@/components/content/SampleNote";
+import JsonLd from "@/components/ui/JsonLd";
+import { faqJsonLd } from "@/lib/seo";
 import { CONTACT, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -220,6 +222,7 @@ const groups: { id: string; title: string; items: { q: string; a: ReactNode; ope
 export default function FaqPage() {
   return (
     <>
+      <JsonLd data={faqJsonLd(groups.flatMap((g) => g.items))} />
       <PageHeader
         eyebrow="Client Care"
         title={
@@ -233,7 +236,7 @@ export default function FaqPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-12">
           <nav aria-label="Topics" className="hidden lg:col-span-3 lg:block">
             <div className="sticky top-[calc(var(--nav-h)+2.5rem)]">
-              <p className="eyebrow text-[0.58rem] text-gold">Topics</p>
+              <p className="eyebrow text-[0.58rem] text-gold-ink">Topics</p>
               <ol className="mt-6 flex flex-col gap-3.5 border-l border-line pl-5">
                 {groups.map((g) => (
                   <li key={g.id}>

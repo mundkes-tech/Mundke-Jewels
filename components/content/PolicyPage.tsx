@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import FadeIn from "../FadeIn";
+import FadeIn from "../ui/FadeIn";
 import PageHeader from "./PageHeader";
 import SampleNote from "./SampleNote";
 
-export interface PolicySection {
+interface PolicySection {
   id: string;
   title: string;
   body: ReactNode;
@@ -33,7 +33,7 @@ export default function PolicyPage({
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-12">
           <nav aria-label="On this page" className="hidden lg:col-span-3 lg:block">
             <div className="sticky top-[calc(var(--nav-h)+2.5rem)]">
-              <p className="eyebrow text-[0.58rem] text-gold">On this page</p>
+              <p className="eyebrow text-[0.58rem] text-gold-ink">On this page</p>
               <ol className="mt-6 flex flex-col gap-3.5 border-l border-line pl-5">
                 {sections.map((s) => (
                   <li key={s.id}>

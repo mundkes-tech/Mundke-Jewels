@@ -1,14 +1,15 @@
 import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Button from "@/components/Button";
-import FadeIn from "@/components/FadeIn";
+import Button from "@/components/ui/Button";
+import FadeIn from "@/components/ui/FadeIn";
 import { categories } from "@/lib/categories";
 import { shopHref } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "This page could not be found. Explore the Mundke Jewels collection instead.",
+  description:
+    "The page you were looking for could not be found. Explore the Mundke Jewels collection of hallmarked gold, certified diamonds and bridal jewellery.",
   robots: { index: false, follow: true },
 };
 
@@ -21,7 +22,7 @@ export default function NotFound() {
         </p>
       </FadeIn>
       <FadeIn delay={0.08}>
-        <p className="eyebrow mt-6 flex items-center justify-center gap-4 text-gold">
+        <p className="eyebrow mt-6 flex items-center justify-center gap-4 text-gold-ink">
           <span aria-hidden className="h-px w-8 bg-current opacity-70" />
           Page not found
           <span aria-hidden className="h-px w-8 bg-current opacity-70" />
@@ -39,7 +40,7 @@ export default function NotFound() {
 
       <FadeIn delay={0.24} className="mt-10 w-full max-w-md">
         <form action="/shop" role="search" className="flex items-center gap-3 border-b border-charcoal/25 transition-colors duration-500 focus-within:border-gold">
-          <Search aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold" />
+          <Search aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold-ink" />
           <label htmlFor="nf-q" className="sr-only">
             Search the collection
           </label>
@@ -48,7 +49,7 @@ export default function NotFound() {
             name="q"
             type="search"
             placeholder="Search kundan, solitaire, jhumka…"
-            className="h-12 min-w-0 flex-1 bg-transparent text-[0.95rem] placeholder:text-muted/60 focus:outline-none"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base placeholder:text-muted/60 focus:outline-none md:text-[0.95rem]"
           />
           <button type="submit" className="eyebrow min-h-11 text-[0.6rem] text-charcoal">
             Search

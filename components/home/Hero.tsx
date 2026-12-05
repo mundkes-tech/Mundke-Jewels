@@ -4,15 +4,16 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { getImageProps } from "next/image";
 import { useRef } from "react";
-import { heroImages } from "@/lib/hero-image";
-import { EASE_LUXE } from "@/lib/motion";
-import Button from "../Button";
+import { heroImages, heroSrcSet } from "@/lib/hero-image";
+import { revealStyle } from "@/lib/use-reveal";
+import Button from "../ui/Button";
 
-const rise = (delay: number, reduce: boolean | null) => ({
-  initial: { opacity: 0, y: reduce ? 0 : 26 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: reduce ? 0 : 0.85, delay: reduce ? 0 : delay, ease: EASE_LUXE },
-});
+/**
+ * Staggered rise of the copy, in CSS (`fade-rise`, globals.css): it plays from
+ * the first paint, so the headline never waits for JavaScript. Reduced motion
+ * turns it off in the stylesheet.
+ */
+const rise = (delay: number) => revealStyle({ delay, y: 26, duration: 0.85 });
 
 /** Very faint film grain (SVG noise), layered at ~4% opacity. */
 const GRAIN =
@@ -28,7 +29,6 @@ const PORTRAIT_MEDIA = "(max-width: 767px), (max-width: 1199px) and (orientation
 // so the optimiser can never time out on the most important image on the site.
 const shared = { alt: heroImages.alt, fill: true, sizes: "100vw", unoptimized: true, placeholder: "blur" } as const;
 const desktopImg = getImageProps({ ...shared, src: heroImages.desktop.src, blurDataURL: heroImages.desktop.blurDataURL }).props;
-const mobileImg = getImageProps({ ...shared, src: heroImages.mobile.src, blurDataURL: heroImages.mobile.blurDataURL }).props;
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -58,9 +58,11 @@ export default function Hero() {
           transition={{ duration: reduce ? 0 : 12, ease: [0.25, 0.1, 0.25, 1] }}
         >
           <picture>
-            <source media={PORTRAIT_MEDIA} srcSet={mobileImg.src} />
+            <source media={PORTRAIT_MEDIA} srcSet={heroSrcSet.mobile} sizes="100vw" />
             <img
               {...desktopImg}
+              srcSet={heroSrcSet.desktop}
+              sizes="(min-width: 1700px) 108vw, 100vw"
               alt={heroImages.alt}
               loading="eager"
               fetchPriority="high"
@@ -104,40 +106,40 @@ export default function Hero() {
         className="container-luxe flex flex-1 flex-col justify-end pb-10 pt-[calc(var(--nav-h)+2.5rem)] short-phone:pb-6 md:pb-32 short:pb-[6.5rem] short:pt-[calc(var(--nav-h)+1.75rem)]"
       >
         <div className="max-w-[44rem]">
-          <motion.p {...rise(0.35, reduce)} className="eyebrow mb-5 flex items-center gap-4 text-gold-soft short-phone:mb-3.5 md:mb-7">
+          <p style={rise(0.35)} className="fade-rise eyebrow mb-5 flex items-center gap-4 text-gold-soft short-phone:mb-3.5 md:mb-7">
             <span aria-hidden className="h-px w-10 bg-current" />
             The Heritage Collection
-          </motion.p>
+          </p>
 
           <h1
             id="hero-title"
             className="text-[clamp(2.4rem,4.6vw,4.5rem)] short-phone:text-[2.15rem] font-normal leading-[1.08] tracking-[-0.01em] text-cream"
           >
-            <motion.span {...rise(0.5, reduce)} className="block">
+            <span style={rise(0.5)} className="fade-rise block">
               Gold that
-            </motion.span>
-            <motion.span {...rise(0.62, reduce)} className="block">
+            </span>
+            <span style={rise(0.62)} className="fade-rise block">
               <em className="bg-gradient-to-r from-[#E8D3A0] via-[#D9BC80] to-gold bg-clip-text pr-[0.08em] text-transparent">
                 remembers
               </em>{" "}
               every
-            </motion.span>
-            <motion.span {...rise(0.74, reduce)} className="block">
+            </span>
+            <span style={rise(0.74)} className="fade-rise block">
               generation.
-            </motion.span>
+            </span>
           </h1>
 
-          <motion.p
-            {...rise(0.9, reduce)}
-            className="mt-5 max-w-[44ch] text-[1.0625rem] leading-[1.65] text-cream/80 [@media(max-width:47.99rem)_and_(max-height:43.75rem)]:hidden short-phone:mt-3.5 short-phone:text-[0.95rem] short-phone:leading-[1.55] md:mt-7 short:mt-5"
+          <p
+            style={rise(0.9)}
+            className="fade-rise mt-5 max-w-[44ch] text-[1.0625rem] leading-[1.65] text-cream/80 [@media(max-width:47.99rem)_and_(max-height:43.75rem)]:hidden short-phone:mt-3.5 short-phone:text-[0.95rem] short-phone:leading-[1.55] md:mt-7 short:mt-5"
           >
             Handcrafted in Pune since 1987. Hallmarked gold, certified diamonds and the patience of
             master karigars in every piece.
-          </motion.p>
+          </p>
 
-          <motion.div
-            {...rise(1.02, reduce)}
-            className="mt-8 flex flex-col items-start gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-10 short-phone:mt-6 md:mt-10 short:mt-8"
+          <div
+            style={rise(1.02)}
+            className="fade-rise mt-8 flex flex-col items-start gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-10 short-phone:mt-6 md:mt-10 short:mt-8"
           >
             <Button href="/shop" tone="light">
               Explore the Collection
@@ -145,7 +147,7 @@ export default function Hero() {
             <Button href="/bridal" variant="text" tone="light">
               The Bridal Edit
             </Button>
-          </motion.div>
+          </div>
         </div>
       </motion.div>
 

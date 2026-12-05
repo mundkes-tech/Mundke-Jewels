@@ -144,7 +144,7 @@ function PillGroup({
 }) {
   return (
     <fieldset className="border-b border-line py-7 last:border-b-0">
-      <legend className="eyebrow float-left mb-5 w-full text-[0.6rem] text-gold">{label}</legend>
+      <legend className="eyebrow float-left mb-5 w-full text-[0.6rem] text-gold-ink">{label}</legend>
       <div className="clear-left flex flex-wrap gap-2.5">
         {options.map((o) => {
           const selected = o.value === value;

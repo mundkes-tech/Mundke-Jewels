@@ -1,5 +1,5 @@
 import Image from "next/image";
-import FadeIn from "@/components/FadeIn";
+import FadeIn from "@/components/ui/FadeIn";
 import CustomDesignForm from "@/components/forms/CustomDesignForm";
 import { img } from "@/lib/images";
 import { CONTACT, pageMetadata } from "@/lib/site";
@@ -7,7 +7,7 @@ import { CONTACT, pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Custom Design: Create Your Own Piece",
   description:
-    "Commission a one-of-a-kind piece from the Mundke atelier in Pune: consult with our designers, approve a hand sketch and 3D render, and receive it hallmarked in 4 to 8 weeks.",
+    "Commission a one-of-a-kind piece from our Pune atelier: consult our designers, approve a sketch and 3D render, and receive it hallmarked in 4 to 8 weeks.",
   path: "/custom-design",
 });
 
@@ -57,7 +57,7 @@ export default function CustomDesignPage() {
           </div>
           <div className="container-luxe flex flex-col justify-center py-16 md:py-24 lg:py-20 lg:pr-16 xl:pr-24">
             <FadeIn>
-              <p className="eyebrow flex items-center gap-4 text-gold">
+              <p className="eyebrow flex items-center gap-4 text-gold-ink">
                 <span aria-hidden className="h-px w-8 bg-current opacity-70" />
                 Bespoke · Made to order
               </p>
@@ -123,7 +123,7 @@ export default function CustomDesignPage() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-x-12">
           <div className="lg:col-span-4">
             <FadeIn>
-              <p className="eyebrow flex items-center gap-4 text-gold">
+              <p className="eyebrow flex items-center gap-4 text-gold-ink">
                 <span aria-hidden className="h-px w-8 bg-current opacity-70" />
                 Begin a commission
               </p>
@@ -148,7 +148,7 @@ export default function CustomDesignPage() {
             </FadeIn>
             <FadeIn delay={0.15} className="mt-10 text-sm leading-relaxed text-muted">
               Prefer to talk?{" "}
-              <a href={CONTACT.phoneHref} className="link-underline max-md:-my-3 max-md:py-3 text-charcoal [--underline-color:var(--color-gold)]">
+              <a href={CONTACT.phoneHref} className="link-underline max-lg:-my-3 max-lg:py-3 text-charcoal [--underline-color:var(--color-gold)]">
                 {CONTACT.phone}
               </a>
             </FadeIn>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import FadeIn from "../FadeIn";
+import FadeIn from "../ui/FadeIn";
 
 /** Editorial page opening for text-led pages (clears the fixed header). */
 export default function PageHeader({
@@ -18,7 +18,7 @@ export default function PageHeader({
   return (
     <header className={`container-luxe pb-12 pt-[calc(var(--header-h)+3.5rem)] md:pb-16 md:pt-[calc(var(--header-h)+5rem)] ${className}`}>
       <FadeIn>
-        <p className="eyebrow flex items-center gap-4 text-gold">
+        <p className="eyebrow flex items-center gap-4 text-gold-ink">
           <span aria-hidden className="h-px w-8 bg-current opacity-70" />
           {eyebrow}
         </p>

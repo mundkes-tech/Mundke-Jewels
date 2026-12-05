@@ -24,7 +24,7 @@ import { dbConnect } from "./db";
  * good rate, or null (the UI then hides the gold price). Nothing breaks.
  */
 
-export const GOLD_CACHE_TAG = "gold";
+const GOLD_CACHE_TAG = "gold";
 const TROY_OUNCE_GRAMS = 31.1034768;
 const RETRY_MINUTES = 10;
 const DOC_ID = "latest";
@@ -47,9 +47,9 @@ export interface GoldQuote {
 }
 
 /** Karat → fineness: 22K is 22/24 = 91.6% (hallmark 916), 18K is 75% (750). */
-export const FINENESS = { k24: 1, k22: 22 / 24, k18: 18 / 24 } as const;
+const FINENESS = { k24: 1, k22: 22 / 24, k18: 18 / 24 } as const;
 
-export function quoteFrom(inrPerGram24k: number, quotedAt: Date, provider: string, stale = false): GoldQuote {
+function quoteFrom(inrPerGram24k: number, quotedAt: Date, provider: string, stale = false): GoldQuote {
   const g = (f: number) => Math.round(inrPerGram24k * f);
   const g10 = (f: number) => Math.round(inrPerGram24k * f * 10);
   return {

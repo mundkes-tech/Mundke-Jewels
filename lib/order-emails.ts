@@ -46,7 +46,7 @@ export function orderUrl(
     : siteUrl(`/checkout/success?session_id=${encodeURIComponent(order.stripeSessionId)}`);
 }
 
-export type OrderEmailResult = { customer: "sent" | "already-sent" | "no-email" | "failed"; owner: "sent" | "already-sent" | "no-owner" | "failed" };
+type OrderEmailResult = { customer: "sent" | "already-sent" | "no-email" | "failed"; owner: "sent" | "already-sent" | "no-owner" | "failed" };
 
 export async function sendOrderEmails(stripeSessionId: string): Promise<OrderEmailResult | null> {
   try {

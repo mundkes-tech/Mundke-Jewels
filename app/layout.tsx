@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import AnnouncementBar from "@/components/AnnouncementBar";
-import Footer from "@/components/Footer";
-import MotionProvider from "@/components/MotionProvider";
-import NavbarShell from "@/components/NavbarShell";
+import AnnouncementBar from "@/components/layout/AnnouncementBar";
+import Footer from "@/components/layout/Footer";
+import MotionProvider from "@/components/layout/MotionProvider";
+import NavbarShell from "@/components/layout/NavbarShell";
 import { currentUser } from "@/auth";
 import { firstName } from "@/lib/account";
 import MiniCart from "@/components/store/MiniCart";
@@ -77,6 +77,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const gold = getGoldQuote();
   // The signed-in client's first name for the navbar (only that leaves the server), as an unawaited promise.
   const account = currentUser().then((u) => (u ? { firstName: firstName(u.name) || "Account" } : null));
+  const signedIn = account.then((a) => a !== null);
 
   return (
     <html lang="en-IN" className={`${playfair.variable} ${inter.variable}`}>
@@ -88,9 +89,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionProvider>
-          <StoreProvider catalog={catalog}>
+          <StoreProvider catalog={catalog} signedIn={signedIn}>
             <NavbarShell announcement={<AnnouncementBar gold={gold} />} categories={categories} account={account} />
-            <main id="main" className="flex-1">
+            <main id="main" tabIndex={-1} className="flex-1 outline-none">
               {children}
             </main>
             <Footer />

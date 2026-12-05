@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Breadcrumb from "@/components/Breadcrumb";
-import FadeIn from "@/components/FadeIn";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import JsonLd from "@/components/ui/JsonLd";
+import FadeIn from "@/components/ui/FadeIn";
 import ProductRow from "@/components/home/ProductRow";
 import ProductAccordions from "@/components/product/ProductAccordions";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -13,7 +14,7 @@ import { OCCASION_OPTIONS } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { sizeLabelFor, whatsappHref } from "@/lib/product-info";
 import { getCategoryName, getProductBySlug, getRelatedProducts } from "@/lib/products";
-import { jsonLdString, productDescription, productJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, productDescription, productJsonLd } from "@/lib/seo";
 import { pageMetadata } from "@/lib/site";
 
 // No generateStaticParams: products live in MongoDB, which the build never
@@ -58,7 +59,14 @@ async function ProductView({ params }: { params: PageProps<"/product/[slug]">["p
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productJsonLd(product)) }} />
+      <JsonLd data={productJsonLd(product)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: categoryName, path: `/shop?category=${product.category}` },
+          { name: product.name },
+        ])}
+      />
       <div className="container-luxe pt-[calc(var(--header-h)+1.75rem)]">
         <Breadcrumb
           items={[
@@ -76,7 +84,7 @@ async function ProductView({ params }: { params: PageProps<"/product/[slug]">["p
           <div className="lg:col-span-5">
             <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
               <FadeIn y={16}>
-                <p className="eyebrow text-[0.62rem] text-gold">
+                <p className="eyebrow text-[0.62rem] text-gold-ink">
                   {categoryName}
                   <span className="mx-2 text-gold/60">·</span>
                   {product.occasion}
@@ -111,7 +119,7 @@ async function ProductView({ params }: { params: PageProps<"/product/[slug]">["p
       <section aria-labelledby="details-title" className="container-luxe mt-24 md:mt-32">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12">
           <FadeIn className="lg:col-span-4">
-            <p className="eyebrow text-gold">The Details</p>
+            <p className="eyebrow text-gold-ink">The Details</p>
             <h2 id="details-title" className="mt-5 text-3xl leading-tight md:text-[2.75rem]">
               Made to be <em className="text-maroon">treasured</em>
             </h2>

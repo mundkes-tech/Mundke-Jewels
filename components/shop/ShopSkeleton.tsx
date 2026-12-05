@@ -15,7 +15,7 @@ export function ProductCardSkeleton() {
 }
 
 /** Matches ShopCard: 4:5 ivory frame, then metal, name and price centred. */
-export function ShopCardSkeleton() {
+function ShopCardSkeleton() {
   return (
     <div aria-hidden>
       <div className="aspect-[4/5] animate-pulse bg-ivory" />

@@ -1,29 +1,33 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { currentUser } from "@/auth";
 import { Suspense, type ReactNode } from "react";
-import Button from "@/components/Button";
-import FadeIn from "@/components/FadeIn";
+import Button from "@/components/ui/Button";
+import FadeIn from "@/components/ui/FadeIn";
 import ClearCartOnSuccess from "@/components/checkout/ClearCartOnSuccess";
-import SerifPrice from "@/components/SerifPrice";
+import SerifPrice from "@/components/ui/SerifPrice";
 import { formatPrice } from "@/lib/format";
 import { getOrderBySessionId, markOrderPaid } from "@/lib/orders";
-import { getStripe, type CheckoutSession } from "@/lib/stripe";
+import { CHECKOUT_SESSION_ID, getStripe, isSessionOwner, type CheckoutSession } from "@/lib/stripe";
 
 export const metadata: Metadata = {
   title: "Thank You",
-  description: "Your Mundke Jewels order confirmation.",
+  description:
+    "Thank you for your order. Your Mundke Jewels confirmation, with your order number, the pieces you chose, your total and where we will deliver them.",
   robots: { index: false, follow: false },
 };
 
 type SearchParams = PageProps<"/checkout/success">["searchParams"];
 
-const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
-
 /**
- * Stripe returns here with ?session_id=… The session is retrieved from Stripe
- * (never trusted from the URL), the order is reconciled (idempotent, in case
- * the webhook has not arrived yet) and the bag is cleared only when paid.
+ * Stripe returns here with ?session_id=… Signed-in clients only, and only for
+ * their own session: proxy.ts redirects signed-out visitors to sign in and
+ * answers 404 when the session belongs to another account; both checks are
+ * repeated here. The session is retrieved from Stripe (never trusted from the
+ * URL), the order is reconciled (idempotent, in case the webhook has not
+ * arrived yet) and the bag is cleared only when paid.
  */
 export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checkout/success">) {
   return (
@@ -48,7 +52,9 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
   const raw = (await searchParams).session_id;
   // Request time only: never during a (runtime) prerender or a prefetch.
   await connection();
-  const sessionId = typeof raw === "string" && SESSION_ID.test(raw) ? raw : null;
+  const sessionId = typeof raw === "string" && CHECKOUT_SESSION_ID.test(raw) ? raw : null;
+  const user = await currentUser();
+  if (!user) redirect(`/login?callbackUrl=${encodeURIComponent(`/checkout/success${sessionId ? `?session_id=${sessionId}` : ""}`)}`);
   if (!sessionId) return <Gentle title="We couldn't find that order" body="This confirmation link looks incomplete. If you have just paid, your order is safe with us: please contact our atelier and we will confirm it personally." />;
 
   let session: CheckoutSession;
@@ -58,6 +64,9 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
     console.error("[success] session lookup failed:", error instanceof Error ? error.message : error);
     return <Gentle title="We couldn't find that order" body="We were unable to look up this payment just now. If you have just paid, your order is safe with us: please refresh in a moment or contact our atelier." />;
   }
+
+  // Someone else's checkout: as if it did not exist.
+  if (!isSessionOwner(session, user.id)) notFound();
 
   if (session.payment_status !== "paid") {
     return (
@@ -74,12 +83,15 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
   }
 
   // Reconcile now (the webhook does the same; whichever runs second changes nothing).
-  const order = await markOrderPaid(session)
-    .then(() => getOrderBySessionId(sessionId))
+  const reconciled = await markOrderPaid(session)
+    .then(async (result) => (result === "not-owned" ? ("not-owned" as const) : getOrderBySessionId(sessionId)))
     .catch((error: unknown) => {
       console.error("[success] order lookup failed:", error instanceof Error ? error.message : error);
       return null;
     });
+  // The order on file does not belong to this session's account: nothing to show (or clear).
+  if (reconciled === "not-owned") notFound();
+  const order = reconciled;
 
   let items: ViewItem[];
   if (order) {
@@ -99,7 +111,7 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
       .map((li) => ({ key: li.id, name: li.description ?? "Your piece", quantity: li.quantity ?? 1, total: (li.amount_total ?? 0) / 100 }));
   }
 
-  const orderNumber = order?.orderNumber ?? session.metadata?.orderNumber ?? session.client_reference_id ?? "";
+  const orderNumber = order?.orderNumber ?? session.metadata?.orderNumber ?? "";
   const shippingDetails = session.collected_information?.shipping_details;
   const name = shippingDetails?.name ?? session.customer_details?.name ?? "";
   const firstName = name.split(/\s+/)[0];
@@ -117,7 +129,7 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
 
       <FadeIn y={16} className="mx-auto max-w-2xl text-center">
         <span aria-hidden className="mx-auto block h-px w-12 bg-gold" />
-        <p className="eyebrow mt-8 text-gold">Order Confirmed</p>
+        <p className="eyebrow mt-8 text-gold-ink">Order Confirmed</p>
         <h1 className="mt-6 text-[2.6rem] leading-[1.06] md:text-6xl">
           Thank you{firstName ? <>, <em className="text-maroon">{firstName}</em></> : null}
         </h1>
@@ -175,7 +187,7 @@ async function SuccessView({ searchParams }: { searchParams: SearchParams }) {
 
             {address && (
               <div className="mt-8 border-t border-line pt-7">
-                <p className="eyebrow text-[0.58rem] text-gold">Delivering to</p>
+                <p className="eyebrow text-[0.58rem] text-gold-ink">Delivering to</p>
                 <address className="mt-4 text-sm not-italic leading-relaxed text-charcoal/85">
                   {name && (
                     <>

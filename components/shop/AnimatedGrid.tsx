@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import type { ReactNode } from "react";
+import { useCallback, useRef, type ReactNode, type Ref } from "react";
 import { EASE_LUXE } from "@/lib/motion";
+import { revealStyle, useReveal } from "@/lib/use-reveal";
 import { GRID_CLASSES } from "./grid";
 
 interface AnimatedGridProps {
@@ -22,8 +23,9 @@ interface AnimatedGridProps {
 }
 
 /**
- * Product grid: cards fade and rise as they scroll into view, row by row with
- * at most 60ms between neighbours, and reflow smoothly (layout animation) when
+ * Product grid: cards fade and rise (from the first paint when on screen, as
+ * they scroll into view otherwise: lib/use-reveal.ts), row by row with at most
+ * 60ms between neighbours, and reflow smoothly (framer layout animation) when
  * items are added or removed without a reset.
  */
 export default function AnimatedGrid({
@@ -39,30 +41,52 @@ export default function AnimatedGrid({
   return (
     <ul key={resetKey} className={className}>
       <AnimatePresence mode="popLayout">
-        {items.map((item, i) => {
-          const delay = delays[i];
-          return (
-            <motion.li
-              key={item.id}
-              className={item.full ? "col-span-full" : itemClassName}
-              layout={reduce ? false : "position"}
-              initial={{ opacity: 0, y: reduce ? 0 : 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -6% 0px" }}
-              exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.3 } }}
-              transition={{
-                duration: reduce ? 0 : 0.6,
-                delay: reduce ? 0 : delay,
-                ease: EASE_LUXE,
-                layout: { duration: reduce ? 0 : 0.7, ease: EASE_LUXE },
-              }}
-            >
-              {item.node}
-            </motion.li>
-          );
-        })}
+        {items.map((item, i) => (
+          <GridItem key={item.id} className={item.full ? "col-span-full" : itemClassName} delay={delays[i]} reduce={reduce}>
+            {item.node}
+          </GridItem>
+        ))}
       </AnimatePresence>
     </ul>
+  );
+}
+
+/** One card. Accepts AnimatePresence's ref (popLayout measures exiting items) and merges it with its own. */
+function GridItem({
+  children,
+  className,
+  delay,
+  reduce,
+  ref: presenceRef,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay: number;
+  reduce: boolean;
+  ref?: Ref<HTMLLIElement>;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  useReveal(ref, { delay, y: 24, duration: 0.6, margin: "0px 0px -6% 0px" });
+  const setRef = useCallback(
+    (node: HTMLLIElement | null) => {
+      ref.current = node;
+      if (typeof presenceRef === "function") presenceRef(node);
+      else if (presenceRef) presenceRef.current = node;
+    },
+    [presenceRef],
+  );
+  return (
+    <motion.li
+      ref={setRef}
+      className={`fade-rise ${className ?? ""}`}
+      style={revealStyle({ delay, y: 24, duration: 0.6 })}
+      layout={reduce ? false : "position"}
+      initial={false}
+      exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.3 } }}
+      transition={{ layout: { duration: reduce ? 0 : 0.7, ease: EASE_LUXE } }}
+    >
+      {children}
+    </motion.li>
   );
 }
 

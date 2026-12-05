@@ -5,12 +5,14 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { currentUser } from "@/auth";
 import AccountFrame, { StatusBadge, formatOrderDate } from "@/components/account/AccountFrame";
-import SerifPrice from "@/components/SerifPrice";
+import SerifPrice from "@/components/ui/SerifPrice";
 import { findOwnOrder, type AccountOrder } from "@/lib/account-orders";
 import { formatPhone, formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Order Details",
+  description:
+    "The pieces, delivery address, totals and progress of your Mundke Jewels order, from confirmation in our atelier to insured delivery at your door.",
   robots: { index: false, follow: false },
 };
 
@@ -97,11 +99,11 @@ async function OrderDetail({ params }: { params: Params }) {
 
       <aside className="flex flex-col gap-12">
         <section aria-labelledby="timeline-title">
-          <h2 id="timeline-title" className="eyebrow text-[0.6rem] text-gold">Status</h2>
+          <h2 id="timeline-title" className="eyebrow text-[0.6rem] text-gold-ink">Status</h2>
           <Timeline order={order} />
         </section>
         <section aria-labelledby="address-title">
-          <h2 id="address-title" className="eyebrow text-[0.6rem] text-gold">Delivering to</h2>
+          <h2 id="address-title" className="eyebrow text-[0.6rem] text-gold-ink">Delivering to</h2>
           <address className="mt-5 not-italic leading-relaxed">
             {order.customer?.name && <span className="block font-serif text-lg">{order.customer.name}</span>}
             {address.length ? address.map((line) => <span key={line} className="block text-[0.95rem] text-charcoal/80">{line}</span>) : <span className="text-muted">No address on file.</span>}

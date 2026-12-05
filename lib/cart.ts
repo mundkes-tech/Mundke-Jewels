@@ -25,7 +25,7 @@ export const STORAGE_KEYS = { cart: "mundke.cart.v1", wishlist: "mundke.wishlist
 
 export const MAX_QUANTITY = 5;
 export const FREE_SHIPPING_THRESHOLD = 10_000;
-export const SHIPPING_FEE = 499;
+const SHIPPING_FEE = 499;
 
 export const EMPTY_STATE: StoreState = { cart: [], wishlist: [] };
 

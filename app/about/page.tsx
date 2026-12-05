@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Button from "@/components/Button";
-import FadeIn from "@/components/FadeIn";
-import ParallaxImage from "@/components/ParallaxImage";
+import Button from "@/components/ui/Button";
+import FadeIn from "@/components/ui/FadeIn";
+import ParallaxImage from "@/components/ui/ParallaxImage";
 import { img } from "@/lib/images";
 import { pageMetadata } from "@/lib/site";
 import type { ProductImage } from "@/lib/types";
@@ -9,7 +9,7 @@ import type { ProductImage } from "@/lib/types";
 export const metadata = pageMetadata({
   title: "Our Story",
   description:
-    "Since 1987, three generations of the Mundke family and our karigars have made fine jewellery on Laxmi Road, Pune: BIS hallmarked gold, IGI certified diamonds, honest pricing.",
+    "Since 1987, the Mundke family and our karigars have made fine jewellery on Laxmi Road, Pune: BIS hallmarked gold, IGI certified diamonds, honest pricing.",
   path: "/about",
 });
 
@@ -52,7 +52,7 @@ const TIMELINE = [
 
 function Eyebrow({ children, light = false }: { children: string; light?: boolean }) {
   return (
-    <p className={`eyebrow flex items-center gap-4 ${light ? "text-gold-soft" : "text-gold"}`}>
+    <p className={`eyebrow flex items-center gap-4 ${light ? "text-gold-soft" : "text-gold-ink"}`}>
       <span aria-hidden className="h-px w-8 bg-current opacity-70" />
       {children}
     </p>

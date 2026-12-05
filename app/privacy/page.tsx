@@ -3,7 +3,8 @@ import { CONTACT, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How Mundke Jewels collects, uses and protects your personal information, and the choices you have.",
+  description:
+    "How Mundke Jewels collects, uses and protects your personal information when you shop, enquire or create an account, and the choices you have about it.",
   path: "/privacy",
 });
 

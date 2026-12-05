@@ -109,7 +109,7 @@ export default function AccountMenu({
             className="absolute right-0 top-[calc(100%+0.9rem)] z-50 w-60 border border-line bg-cream text-charcoal"
           >
             <p className="border-b border-line px-6 pb-4 pt-5">
-              <span className="eyebrow block text-[0.55rem] text-gold">Welcome back</span>
+              <span className="eyebrow block text-[0.55rem] text-gold-ink">Welcome back</span>
               <span className="mt-2 block truncate font-serif text-lg">{account.firstName}</span>
             </p>
             <ul className="py-2">

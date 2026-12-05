@@ -1,12 +1,12 @@
-import FadeIn from "../FadeIn";
-import Button from "../Button";
+import FadeIn from "../ui/FadeIn";
+import Button from "../ui/Button";
 
 export default function BrandStatement() {
   return (
     <section id="story" aria-labelledby="story-title" className="container-luxe py-28 md:py-40 lg:py-48">
       <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
         <FadeIn>
-          <p className="eyebrow flex items-center gap-4 text-gold">
+          <p className="eyebrow flex items-center gap-4 text-gold-ink">
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />
             Our Maison
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />

@@ -27,7 +27,7 @@ export default function AccordionItem({
         <Plus
           aria-hidden
           strokeWidth={1}
-          className="size-5 shrink-0 text-gold transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45"
+          className="size-5 shrink-0 text-gold-ink transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45"
         />
       </summary>
       <div className="pb-8 pr-2 md:pr-10">{children}</div>

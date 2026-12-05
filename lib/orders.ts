@@ -13,17 +13,30 @@ import type { CheckoutSession } from "./stripe";
  * changes nothing.
  */
 
-export type PaidResult = "updated" | "unchanged" | "not-paid" | "not-found";
+type PaidResult = "updated" | "unchanged" | "not-paid" | "not-found" | "not-owned";
 
 /**
  * pending → paid, saving the customer, shipping address and amount Stripe
  * charged, and taking the purchased quantities out of stock. Both happen in
  * one MongoDB transaction: stock moves exactly once per order (a replayed
  * event finds the order already paid and changes nothing), and never below 0.
+ *
+ * Ownership: the order must exist, belong to an account (`userId`), and that
+ * account must match the `userId` checkout put in the session's metadata.
+ * Otherwise nothing changes and the result is "not-owned" (legacy guest orders
+ * included). The update itself is also filtered on that userId.
  */
 export async function markOrderPaid(session: CheckoutSession): Promise<PaidResult> {
   if (session.payment_status !== "paid") return "not-paid";
   const conn = await dbConnect();
+
+  const existing = await Order.findOne({ stripeSessionId: session.id }, { userId: 1, orderNumber: 1 }).lean<Pick<OrderDoc, "userId" | "orderNumber">>();
+  if (!existing) return "not-found";
+  const ownerId = session.metadata?.userId;
+  if (!existing.userId || !ownerId || existing.userId !== ownerId) {
+    console.warn(`[orders] ${existing.orderNumber}: session owner does not match the order; left unchanged`);
+    return "not-owned";
+  }
 
   const shipping = session.collected_information?.shipping_details ?? null;
   const details = session.customer_details;
@@ -35,7 +48,7 @@ export async function markOrderPaid(session: CheckoutSession): Promise<PaidResul
   await conn.connection.transaction(async (tx) => {
     result.order = null; // the callback is retried on transient errors
     const order = await Order.findOneAndUpdate(
-      { stripeSessionId: session.id, status: "pending" },
+      { stripeSessionId: session.id, status: "pending", userId: ownerId },
       {
         $set: {
           status: "paid",

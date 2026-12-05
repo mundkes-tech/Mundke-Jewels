@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { unstable_rethrow } from "next/navigation";
-import { categories } from "@/lib/categories";
 import { getProductSlugs } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
 
@@ -18,7 +17,8 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
 ];
 
 /**
- * Static pages, the four category views, and every product from MongoDB.
+ * Static pages and every product from MongoDB. Only canonical URLs: filtered
+ * /shop views (?category=…) canonicalise to /shop, so they are not listed.
  * Generated on request (the build never touches the database; the product
  * slugs come from the cached catalogue read). If MongoDB is unreachable the
  * sitemap still lists the static pages.
@@ -28,12 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}${p.path === "/" ? "" : p.path}`,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
-  }));
-
-  const categoryPages: MetadataRoute.Sitemap = categories.map((c) => ({
-    url: `${SITE_URL}/shop?category=${c.slug}`,
-    changeFrequency: "weekly",
-    priority: 0.7,
   }));
 
   let slugs: string[] = [];
@@ -49,5 +43,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...pages, ...categoryPages, ...productPages];
+  return [...pages, ...productPages];
 }

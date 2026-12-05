@@ -78,9 +78,6 @@ export const customDesignSchema = z.object({
     .max(2000, "Please keep your description under 2,000 characters."),
 });
 
-export type ContactInput = z.infer<typeof contactSchema>;
-export type CustomDesignInput = z.infer<typeof customDesignSchema>;
-
 /** What a form action returns: idle, a graceful success, or errors with the submitted values echoed back. */
 export type EnquiryFormState =
   | { status: "idle" }

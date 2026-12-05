@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { CatalogItem } from "@/lib/types";
-import WishlistButton from "../WishlistButton";
+import WishlistButton from "../product/WishlistButton";
 
 /** Shop grid images: every photo sits on the same warm ivory and is tinted the same way. */
 const PHOTO =
   "object-cover mix-blend-multiply [filter:saturate(1.05)_sepia(0.06)] transition-[opacity,transform] duration-[700ms,2200ms] ease-[var(--ease-luxe)] motion-reduce:transition-none";
 
-export const SHOP_CARD_SIZES = "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw";
+const SHOP_CARD_SIZES = "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw";
 
 interface ShopCardProps {
   product: CatalogItem;
@@ -53,7 +53,7 @@ export default function ShopCard({ product, label, priority = false }: ShopCardP
         </Link>
 
         {label && (
-          <span className="eyebrow pointer-events-none absolute left-4 top-4 text-[0.56rem] tracking-[0.3em] text-gold md:left-5 md:top-5">
+          <span className="eyebrow pointer-events-none absolute left-4 top-4 text-[0.56rem] tracking-[0.3em] text-gold-ink md:left-5 md:top-5">
             {label}
           </span>
         )}

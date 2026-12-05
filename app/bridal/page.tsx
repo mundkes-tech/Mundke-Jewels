@@ -1,21 +1,23 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import Button from "@/components/Button";
-import FadeIn from "@/components/FadeIn";
-import ParallaxImage from "@/components/ParallaxImage";
-import ProductCard from "@/components/ProductCard";
+import Button from "@/components/ui/Button";
+import FadeIn from "@/components/ui/FadeIn";
+import ParallaxImage from "@/components/ui/ParallaxImage";
+import ProductCard from "@/components/product/ProductCard";
 import AnimatedGrid from "@/components/shop/AnimatedGrid";
 import { ProductCardSkeleton } from "@/components/shop/ShopSkeleton";
+import CatalogueUnavailable from "@/components/ui/CatalogueUnavailable";
+import JsonLd from "@/components/ui/JsonLd";
 import { shopHref } from "@/lib/catalog";
 import { editorial } from "@/lib/images";
-import CatalogueUnavailable from "@/components/CatalogueUnavailable";
 import { catalogueOrNull, queryProducts } from "@/lib/products";
+import { breadcrumbJsonLd } from "@/lib/seo";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "The Bridal Edit",
   description:
-    "Kundan chokers, temple necklaces, polki jhumkas and heirloom bangles for the Indian bride: the Mundke Jewels bridal collection, with private trousseau viewings in Pune.",
+    "Kundan chokers, temple necklaces, polki jhumkas and heirloom bangles for the Indian bride, with private trousseau viewings at our Pune boutique.",
   path: "/bridal",
 });
 
@@ -38,12 +40,19 @@ const EDIT_ITEM =
 export default function BridalPage() {
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "The Bridal Edit", path: "/bridal" },
+        ])}
+      />
       {/* Full-width opening image; copy sits over it from md, beneath it on phones. */}
-      <section aria-labelledby="bridal-hero-title" className="relative isolate bg-ink pt-[var(--header-h)] text-cream">
+      <section className="relative isolate bg-ink pt-[var(--header-h)] text-cream">
         <div className="relative md:flex md:min-h-[calc(100svh-var(--header-h))] md:items-end">
           <div className="relative h-[58svh] min-h-[22rem] md:absolute md:inset-0 md:-z-10 md:h-auto">
             <ParallaxImage
               image={editorial.bridal}
+              preload
               strength={6}
               imageClassName="object-cover object-[55%_20%] md:object-[center_24%]"
             />
@@ -89,7 +98,7 @@ export default function BridalPage() {
       <section className="container-luxe py-24 md:py-32">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12">
           <FadeIn className="lg:col-span-5">
-            <p className="eyebrow flex items-center gap-4 text-gold">
+            <p className="eyebrow flex items-center gap-4 text-gold-ink">
               <span aria-hidden className="h-px w-8 bg-current opacity-70" />
               Since our first bride, 1987
             </p>
@@ -116,7 +125,7 @@ export default function BridalPage() {
         <div className="container-luxe">
           <FadeIn className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="eyebrow flex items-center gap-4 text-gold">
+              <p className="eyebrow flex items-center gap-4 text-gold-ink">
                 <span aria-hidden className="h-px w-8 bg-current opacity-70" />
                 The pieces
               </p>
@@ -194,9 +203,9 @@ async function BridalGrid() {
     <AnimatedGrid
       className={EDIT_LIST}
       itemClassName={EDIT_ITEM}
-      items={products.map((product, i) => ({
+      items={products.map((product) => ({
         id: product.id,
-        node: <ProductCard product={product} priority={i < 2} sizes="(min-width: 1280px) 18vw, (min-width: 768px) 30vw, 46vw" />,
+        node: <ProductCard product={product} sizes="(min-width: 1280px) 18vw, (min-width: 768px) 30vw, 46vw" />,
       }))}
     />
   );

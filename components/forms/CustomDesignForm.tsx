@@ -60,7 +60,7 @@ export default function CustomDesignForm() {
         placeholder="Stones, motifs, a family piece to remodel, who it is for…"
       />
       <fieldset className="grid gap-9 sm:grid-cols-2 sm:gap-x-8">
-        <legend className="eyebrow mb-9 flex w-full items-center gap-4 pt-3 text-[0.6rem] text-gold">
+        <legend className="eyebrow mb-9 flex w-full items-center gap-4 pt-3 text-[0.6rem] text-gold-ink">
           <span aria-hidden className="h-px w-8 bg-current opacity-70" />
           Your details
         </legend>

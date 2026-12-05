@@ -5,12 +5,15 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Lock, RefreshCcw, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { switchAccountAction } from "@/lib/actions/auth";
 import { createCheckoutSession } from "@/lib/actions/checkout";
+import { CHECKOUT_SIGN_IN_HREF } from "@/lib/checkout-link";
 import { formatPrice } from "@/lib/format";
 import { EASE_LUXE } from "@/lib/motion";
-import { buttonClasses } from "../Button";
-import TestModeNote from "../TestModeNote";
+import { buttonClasses } from "../ui/Button";
+import TestModeNote from "../layout/TestModeNote";
 import { AnimatedNumber } from "../store/CartLineItem";
 import { useStore } from "../store/StoreProvider";
 
@@ -20,7 +23,7 @@ const TRUST: { label: string; Icon: LucideIcon }[] = [
   { label: "Lifetime Exchange", Icon: RefreshCcw },
 ];
 
-export interface CheckoutClient {
+interface CheckoutClient {
   name: string;
   email: string;
 }
@@ -29,23 +32,13 @@ export interface CheckoutClient {
  * Order review + "Pay securely". Prices shown here come from the catalogue for
  * display only: the server action re-prices every line from MongoDB and sends
  * only product ids, sizes, metals and quantities.
- * `client` (a promise from the page, never awaited there) is the signed-in
- * client: shown as "Checking out as …"; the action links the order to the
- * account and pre-fills the email on Stripe's page.
+ * `client` is the signed-in account (checkout requires one; the page checks).
+ * The server action takes the identity from the session, never from here:
+ * this is for display only.
  */
-export default function CheckoutView({ client: clientPromise }: { client?: Promise<CheckoutClient | null> }) {
+export default function CheckoutView({ client }: { client: CheckoutClient }) {
   const { ready, lines, cartCount, subtotal, shipping } = useStore();
-  const [client, setClient] = useState<CheckoutClient | null>(null);
-  useEffect(() => {
-    let live = true;
-    clientPromise?.then(
-      (c) => live && setClient(c),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [clientPromise]);
+  const router = useRouter();
   const reduce = useReducedMotion();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +74,8 @@ export default function CheckoutView({ client: clientPromise }: { client?: Promi
         lines.map(({ productId, size, metal, quantity }) => ({ productId, size, metal, quantity })),
       );
       // On success the action redirects to Stripe and never returns.
-      if (result?.error) setError(result.error);
+      if (result?.code === "AUTH_REQUIRED") router.push(CHECKOUT_SIGN_IN_HREF);
+      else if (result?.error) setError(result.error);
     });
   }
 
@@ -218,20 +212,19 @@ export default function CheckoutView({ client: clientPromise }: { client?: Promi
           </p>
 
           <div className="mt-6 border-t border-line pt-6 text-center text-xs leading-relaxed text-muted">
-            {client ? (
-              <p>
-                Checking out as <span className="text-charcoal">{client.name}</span>
-                <span className="block break-all">{client.email}</span>
-              </p>
-            ) : (
-              <p>
-                Checking out as a guest.{" "}
-                <Link href="/login?callbackUrl=/checkout" className="link-underline text-charcoal [--underline-color:var(--color-gold)]">
-                  Sign in
-                </Link>{" "}
-                to keep this order in your account.
-              </p>
-            )}
+            {client.name && <p className="font-serif text-base text-charcoal">{client.name}</p>}
+            <p className="mt-1">
+              Signed in as <span className="break-all text-charcoal">{client.email}</span>
+            </p>
+            <form action={switchAccountAction}>
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center text-xs text-muted transition-colors duration-500 hover:text-charcoal"
+              >
+                Not you?&nbsp;
+                <span className="link-underline text-charcoal [--underline-color:var(--color-gold)]">Sign out</span>
+              </button>
+            </form>
           </div>
 
           <TestModeNote className="mt-6 border-t border-line pt-6" />
@@ -239,7 +232,7 @@ export default function CheckoutView({ client: clientPromise }: { client?: Promi
           <ul className="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-7">
             {TRUST.map(({ label, Icon }) => (
               <li key={label} className="flex flex-col items-center gap-2.5 text-center">
-                <Icon aria-hidden strokeWidth={1} className="size-5 text-gold" />
+                <Icon aria-hidden strokeWidth={1} className="size-5 text-gold-ink" />
                 <span className="eyebrow text-[0.5rem] leading-snug tracking-[0.16em] text-charcoal/75">{label}</span>
               </li>
             ))}
@@ -250,7 +243,7 @@ export default function CheckoutView({ client: clientPromise }: { client?: Promi
   );
 }
 
-function CheckoutSkeleton() {
+export function CheckoutSkeleton() {
   return (
     <div aria-busy aria-label="Loading your order" className="mt-10 grid gap-14 md:mt-12 lg:grid-cols-12 lg:gap-x-12 xl:gap-x-20">
       <div className="lg:col-span-7 xl:col-span-8">

@@ -1,9 +1,9 @@
 import { Schema, model, models, type Model } from "mongoose";
 
-export const ENQUIRY_TYPES = ["contact", "custom-design"] as const;
-export const ENQUIRY_STATUSES = ["new", "replied"] as const;
+const ENQUIRY_TYPES = ["contact", "custom-design"] as const;
+const ENQUIRY_STATUSES = ["new", "replied"] as const;
 
-export interface EnquiryDoc {
+interface EnquiryDoc {
   type: (typeof ENQUIRY_TYPES)[number];
   name: string;
   email: string;

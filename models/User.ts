@@ -5,7 +5,7 @@ import { Schema, model, models, type Model } from "mongoose";
  * query by default (`select: false`); only sign-in and password change ask for
  * it explicitly with `.select("+passwordHash")`, and it never leaves the server.
  */
-export interface UserDoc {
+interface UserDoc {
   name: string;
   email: string;
   passwordHash: string;

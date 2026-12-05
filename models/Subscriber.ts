@@ -1,6 +1,6 @@
 import { Schema, model, models, type Model } from "mongoose";
 
-export interface SubscriberDoc {
+interface SubscriberDoc {
   email: string;
   createdAt: Date;
 }

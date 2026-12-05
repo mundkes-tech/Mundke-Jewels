@@ -7,12 +7,15 @@ import { currentUser } from "@/auth";
 import AccountFrame, { StatusBadge, formatOrderDate } from "@/components/account/AccountFrame";
 import { listOwnOrders } from "@/lib/account-orders";
 import { formatPrice } from "@/lib/format";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "My Orders",
-  description: "Every order you have placed with Mundke Jewels.",
-  robots: { index: false, follow: false },
-};
+  description:
+    "Every order you have placed with Mundke Jewels, with its status, pieces and total, from the moment it is confirmed to the day it reaches your door.",
+  path: "/account/orders",
+  noindex: true,
+});
 
 export default function OrdersPage() {
   return (
@@ -72,7 +75,7 @@ async function Orders() {
                 </div>
                 <p className="text-[0.95rem] tabular-nums md:justify-self-end">{formatPrice(o.total)}</p>
               </div>
-              <span aria-hidden className="hidden text-gold transition-transform duration-500 group-hover:translate-x-1 md:block">
+              <span aria-hidden className="hidden text-gold-ink transition-transform duration-500 group-hover:translate-x-1 md:block">
                 →
               </span>
             </Link>

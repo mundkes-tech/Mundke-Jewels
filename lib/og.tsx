@@ -13,7 +13,7 @@ import type { ReactElement } from "react";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 /** Brand hexes from app/globals.css (next/og cannot read CSS variables). */
-export const C = {
+const C = {
   cream: "#FAF7F2",
   ivory: "#F3EEE5",
   maroon: "#5A1A2B",
@@ -46,7 +46,7 @@ export function renderImage(node: ReactElement, size: { width: number; height: n
 }
 
 /** Wordmark, gold hairline and "EST. 1987": the navbar lockup, drawn large. */
-export function Lockup({ scale = 1 }: { scale?: number }) {
+function Lockup({ scale = 1 }: { scale?: number }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div
@@ -153,7 +153,7 @@ export function Monogram({ size }: { size: number }) {
 }
 
 /** Fetches a product photo as a data URL for next/og (JPEG, cropped on Unsplash's CDN); null on failure. */
-export async function photoDataUrl(src: string, width: number, height: number): Promise<string | null> {
+async function photoDataUrl(src: string, width: number, height: number): Promise<string | null> {
   const url = src.startsWith("https://images.unsplash.com/") ? `${src}?fm=jpg&fit=crop&crop=entropy&w=${width}&h=${height}&q=80` : src;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
@@ -167,7 +167,7 @@ export async function photoDataUrl(src: string, width: number, height: number): 
 }
 
 /** Product share card: the photograph left, name, price and wordmark on cream right. */
-export function ProductCard({
+function ProductCard({
   name,
   price,
   detail,

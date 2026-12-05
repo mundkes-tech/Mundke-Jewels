@@ -4,7 +4,8 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Terms of Service",
-  description: "The terms that apply when you browse and buy from Mundke Jewels: pricing, orders, payments and our guarantees.",
+  description:
+    "The terms that apply when you browse and buy from Mundke Jewels: pricing and GST, orders and payments, insured delivery, returns and our guarantees.",
   path: "/terms",
 });
 

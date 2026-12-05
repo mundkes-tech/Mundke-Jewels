@@ -30,7 +30,7 @@ export interface OrderDoc {
   stripeSessionId: string;
   stripePaymentIntentId?: string;
   status: OrderStatus;
-  /** The account that placed it (signed-in checkout), or linked on registration by email. Guests: unset. */
+  /** The account that placed it. Required on new orders; only legacy guest orders lack it. */
   userId?: string;
   customer?: { name?: string; email?: string; phone?: string };
   shippingAddress?: AddressDoc;
@@ -76,7 +76,9 @@ const OrderSchema = new Schema<OrderDoc>(
     stripeSessionId: { type: String, required: true, unique: true },
     stripePaymentIntentId: String,
     status: { type: String, enum: ORDER_STATUSES, default: "pending", index: true },
-    userId: { type: String, index: true },
+    // Required for every new order (checkout needs an account). Older guest orders
+    // without it stay as they are: updates don't re-run validation.
+    userId: { type: String, index: true, required: true },
     customer: { name: String, email: { type: String, lowercase: true, trim: true }, phone: String },
     shippingAddress: AddressSchema,
     items: { type: [OrderItemSchema], required: true },

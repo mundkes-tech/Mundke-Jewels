@@ -16,7 +16,7 @@ interface BaseProps {
 type ButtonAsLink = BaseProps & { href: string } & Omit<ComponentProps<typeof Link>, "className" | "children" | "href">;
 type ButtonAsButton = BaseProps & { href?: undefined } & Omit<ComponentProps<"button">, "className" | "children">;
 
-export type ButtonProps = ButtonAsLink | ButtonAsButton;
+type ButtonProps = ButtonAsLink | ButtonAsButton;
 
 const base =
   "group/btn relative inline-flex items-center justify-center gap-3 eyebrow transition-[color,background-color,border-color] duration-700 ease-[var(--ease-luxe)] disabled:pointer-events-none disabled:opacity-50";
@@ -50,7 +50,7 @@ export default function Button({ variant = "primary", tone = "dark", className, 
         <ArrowRight
           aria-hidden
           strokeWidth={1}
-          className="size-4 text-gold transition-transform duration-500 ease-[var(--ease-luxe)] group-hover/btn:translate-x-1"
+          className="size-4 text-gold-ink transition-transform duration-500 ease-[var(--ease-luxe)] group-hover/btn:translate-x-1"
         />
       </>
     ) : (

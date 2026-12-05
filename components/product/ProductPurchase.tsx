@@ -127,7 +127,7 @@ export default function ProductPurchase({
             aria-hidden
             strokeWidth={1.1}
             className={`size-5 transition-all duration-500 ease-[var(--ease-luxe)] ${
-              saved ? "scale-110 fill-gold text-gold" : "fill-transparent"
+              saved ? "scale-110 fill-gold text-gold-ink" : "fill-transparent"
             }`}
           />
         </button>
@@ -146,10 +146,10 @@ export default function ProductPurchase({
       <a
         href={whatsappHref}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="group/wa -mt-2 flex min-h-11 items-center gap-3 self-start text-sm tracking-wide text-charcoal/80"
       >
-        <WhatsAppIcon className="size-[18px] text-gold" />
+        <WhatsAppIcon className="size-[18px] text-gold-ink" />
         <span className="link-underline [--underline-color:var(--color-gold)]">Enquire on WhatsApp</span>
       </a>
 
@@ -178,7 +178,7 @@ function PillGroup({
       <div className="mb-4 flex items-baseline justify-between">
         <p id={id} className="eyebrow text-[0.6rem] text-charcoal/70">
           {label}
-          {value && <span className="ml-3 normal-case tracking-normal text-gold">{value}</span>}
+          {value && <span className="ml-3 normal-case tracking-normal text-gold-ink">{value}</span>}
         </p>
         {aside}
       </div>

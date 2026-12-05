@@ -1,4 +1,4 @@
-import Button from "../Button";
+import Button from "../ui/Button";
 
 /** "Showing 4 of 16 pieces" with a thin gold line filled to the same proportion. */
 export function ShowingCount({ shown, total }: { shown: number; total: number }) {

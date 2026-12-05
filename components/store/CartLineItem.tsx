@@ -86,7 +86,7 @@ export default function CartLineItem({ line, variant = "full", onNavigate }: Car
   );
 }
 
-export function QuantityStepper({
+function QuantityStepper({
   value,
   label,
   onChange,

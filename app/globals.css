@@ -19,6 +19,7 @@
   --color-maroon-deep: #45121f;
   --color-gold: #b8924a;
   --color-gold-soft: #d4b77f;
+  --color-gold-ink: #816634; /* gold for text on cream/ivory: 5.06:1 / 4.68:1 (WCAG AA) */
   --color-charcoal: #1f1b1a;
   --color-muted: #6f6661;
   --color-line: #e8e1d6;
@@ -211,6 +212,39 @@
 }
 @utility animate-scroll-dot {
   animation: scroll-dot 2.8s var(--ease-luxe) infinite;
+}
+
+/* ------------------------------------------------------------------
+   Route entrance (app/template.tsx): a soft fade-and-rise in pure CSS, so
+   it starts on first paint instead of waiting for JavaScript (a JS fade from
+   opacity 0 kept every page blank until hydration, delaying LCP by seconds
+   on phones). "backwards" fill: no transform is left behind afterwards.
+   ------------------------------------------------------------------ */
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.route-enter {
+  animation: route-in 700ms var(--ease-luxe) backwards;
+}
+/* FadeIn, AnimatedGrid and the hero copy (lib/use-reveal.ts): the on-screen
+   entrance, from first paint. `translate`, so framer layout transforms are untouched. */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--fade-y, 28px);
+  }
+}
+.fade-rise {
+  animation: fade-rise var(--fade-duration, 0.9s) var(--ease-luxe) var(--fade-delay, 0s) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-enter,
+  .fade-rise {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------

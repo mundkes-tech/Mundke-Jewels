@@ -27,3 +27,9 @@ export function getStripe(): Stripe {
 export const STRIPE_MAX_AMOUNT_PAISE = 99_999_999;
 
 export type CheckoutSession = Stripe.Checkout.Session;
+
+/** The shape of a Checkout Session id, checked before any lookup. */
+export const CHECKOUT_SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
+
+/** Did this account start this Checkout Session? (Checkout stores the account id in its metadata.) */
+export const isSessionOwner = (session: CheckoutSession, userId: string) => Boolean(userId) && session.metadata?.userId === userId;

@@ -1,16 +1,16 @@
 import Image from "next/image";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/navigation";
 import type { ProductImage } from "@/lib/types";
-import FadeIn from "../FadeIn";
-import { InstagramIcon } from "../icons";
+import FadeIn from "../ui/FadeIn";
+import { InstagramIcon } from "../ui/icons";
 
 export default function InstagramGallery({ images }: { images: readonly ProductImage[] }) {
   return (
     <section aria-labelledby="instagram-title" className="py-24 md:py-32">
       <FadeIn className="container-luxe mb-12 flex flex-col items-center text-center md:mb-16">
-        <p className="eyebrow text-gold">Follow the Maison</p>
+        <p className="eyebrow text-gold-ink">Follow the Maison</p>
         <h2 id="instagram-title" className="mt-5 text-3xl md:text-[2.75rem]">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="link-underline max-md:-my-1 max-md:py-1">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="link-underline max-md:-my-1 max-md:py-1">
             {INSTAGRAM_HANDLE}
           </a>
         </h2>
@@ -22,7 +22,7 @@ export default function InstagramGallery({ images }: { images: readonly ProductI
             <a
               href={INSTAGRAM_URL}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label={`View on Instagram: ${image.alt}`}
               className="group relative block aspect-square overflow-hidden bg-ivory"
             >

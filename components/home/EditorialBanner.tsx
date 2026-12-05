@@ -1,7 +1,7 @@
 import type { ProductImage } from "@/lib/types";
-import Button from "../Button";
-import FadeIn from "../FadeIn";
-import ParallaxImage from "../ParallaxImage";
+import Button from "../ui/Button";
+import FadeIn from "../ui/FadeIn";
+import ParallaxImage from "../ui/ParallaxImage";
 
 export default function EditorialBanner({ image }: { image: ProductImage }) {
   return (

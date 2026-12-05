@@ -1,7 +1,7 @@
 import type { Category } from "@/lib/types";
-import CategoryTile from "../CategoryTile";
-import FadeIn from "../FadeIn";
-import SectionHeading from "../SectionHeading";
+import CategoryTile from "./CategoryTile";
+import FadeIn from "../ui/FadeIn";
+import SectionHeading from "../ui/SectionHeading";
 
 /** Four tall tiles; on desktop the 2nd and 4th drop lower for an editorial rhythm. */
 export default function CategoryShowcase({ categories }: { categories: Category[] }) {

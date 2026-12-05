@@ -9,12 +9,15 @@ import { listOwnOrders } from "@/lib/account-orders";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import { formatOrderDate } from "@/components/account/AccountFrame";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "My Account",
-  description: "Your Mundke Jewels account: details, password and orders.",
-  robots: { index: false, follow: false },
-};
+  description:
+    "Your Mundke Jewels account: your name and email, your password and a summary of every order you have placed with the house, all in one private place.",
+  path: "/account",
+  noindex: true,
+});
 
 /**
  * Account overview. proxy.ts already sends signed-out visitors to /login with
@@ -47,7 +50,7 @@ async function Overview() {
     <div className="grid gap-16 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
       <div className="flex flex-col gap-12">
         <section aria-labelledby="profile-title">
-          <h2 id="profile-title" className="eyebrow text-[0.6rem] text-gold">Profile</h2>
+          <h2 id="profile-title" className="eyebrow text-[0.6rem] text-gold-ink">Profile</h2>
           <dl className="mt-6 divide-y divide-line border-y border-line">
             {[
               ["Name", user.name],
@@ -63,7 +66,7 @@ async function Overview() {
         </section>
 
         <section aria-labelledby="orders-title" className="bg-ivory/70 px-7 py-9 md:px-10">
-          <h2 id="orders-title" className="eyebrow text-[0.6rem] text-gold">Orders</h2>
+          <h2 id="orders-title" className="eyebrow text-[0.6rem] text-gold-ink">Orders</h2>
           {latest ? (
             <>
               <p className="mt-5 font-serif text-[1.6rem] leading-snug">

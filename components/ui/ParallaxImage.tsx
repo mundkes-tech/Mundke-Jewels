@@ -13,6 +13,8 @@ interface ParallaxImageProps {
   strength?: number;
   className?: string;
   imageClassName?: string;
+  /** Above the fold (a page's opening image): preload it, as it is the LCP element. */
+  preload?: boolean;
 }
 
 /** A cover image that drifts gently as its container moves through the viewport. */
@@ -22,6 +24,7 @@ export default function ParallaxImage({
   strength = 10,
   className = "",
   imageClassName = "object-cover",
+  preload = false,
 }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -36,6 +39,8 @@ export default function ParallaxImage({
           alt={image.alt}
           fill
           sizes={sizes}
+          preload={preload}
+          loading={preload ? "eager" : undefined}
           placeholder={image.blurDataURL ? "blur" : "empty"}
           blurDataURL={image.blurDataURL}
           className={imageClassName}

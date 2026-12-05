@@ -8,7 +8,7 @@ import type { AccountFormState } from "@/lib/account";
 import { HONEYPOT_FIELD, type EnquiryFormState } from "@/lib/enquiry";
 import { EASE_LUXE } from "@/lib/motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { buttonClasses } from "../Button";
+import { buttonClasses } from "../ui/Button";
 
 /*
  * Shared pieces for the enquiry forms: underlined fields in the house style,
@@ -38,7 +38,7 @@ function useField(name: string, state: FormState) {
 }
 
 const controlBase =
-  "w-full border-0 border-b bg-transparent px-0 text-[0.95rem] text-charcoal transition-colors duration-500 placeholder:text-muted/55 focus:outline-none";
+  "w-full border-0 border-b bg-transparent px-0 text-base text-charcoal md:text-[0.95rem] transition-colors duration-500 placeholder:text-muted/55 focus:outline-none";
 const controlTone = (error?: string) => (error ? "border-maroon/60 focus:border-maroon" : "border-charcoal/20 hover:border-charcoal/40 focus:border-gold");
 
 function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional?: boolean }) {
@@ -140,7 +140,7 @@ export function SelectField({ options, placeholder = "Please choose", ...props }
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden strokeWidth={1} className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-gold" />
+        <ChevronDown aria-hidden strokeWidth={1} className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-gold-ink" />
       </div>
       <FieldMessage id={id} error={error} hint={props.hint} />
     </div>

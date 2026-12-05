@@ -7,7 +7,7 @@ import Link from "next/link";
 export default function CatalogueUnavailable({ className = "" }: { className?: string }) {
   return (
     <div role="status" className={`mx-auto flex max-w-md flex-col items-center py-12 text-center md:py-16 ${className}`}>
-      <p className="eyebrow text-[0.6rem] text-gold">A moment, please</p>
+      <p className="eyebrow text-[0.6rem] text-gold-ink">A moment, please</p>
       <p className="mt-5 font-serif text-[1.5rem] leading-snug md:text-[1.75rem]">
         Our pieces are being <em className="text-maroon">brought out</em>
       </p>

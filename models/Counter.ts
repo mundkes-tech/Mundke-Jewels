@@ -1,7 +1,7 @@
 import { Schema, model, models, type Model } from "mongoose";
 
 /** Atomic sequences, e.g. `orders-2026` → 1, 2, 3 … for MJ-2026-0001 style order numbers. */
-export interface CounterDoc {
+interface CounterDoc {
   _id: string;
   seq: number;
 }

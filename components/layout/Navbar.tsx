@@ -12,8 +12,8 @@ import { EASE_LUXE } from "@/lib/motion";
 import type { Category } from "@/lib/types";
 import { signOutAction } from "@/lib/actions/auth";
 import AccountMenu, { ACCOUNT_LINKS, type NavAccount } from "./AccountMenu";
-import { InstagramIcon, FacebookIcon, PinterestIcon } from "./icons";
-import { useStore } from "./store/StoreProvider";
+import { InstagramIcon, FacebookIcon, PinterestIcon } from "../ui/icons";
+import { useStore } from "../store/StoreProvider";
 
 interface NavbarProps {
   /** Rendered above the nav; slides away once the page scrolls. */
@@ -47,6 +47,8 @@ export default function Navbar({ announcement, categories, isHome, account: acco
   const megaId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const megaButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const megaTimer = useRef<number | undefined>(undefined);
 
@@ -79,13 +81,26 @@ export default function Navbar({ announcement, categories, isHome, account: acco
 
   useEffect(() => () => window.clearTimeout(megaTimer.current), []);
 
-  // Escape closes overlays; lock page scroll while the mobile menu is open.
+  // Escape closes overlays (focus goes back to their button); lock page scroll while the
+  // mobile menu is open, and keep Tab inside it: its close button (the hamburger) + the panel.
   useEffect(() => {
     if (!menuOpen && !searchOpen && !megaOpen) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && menuOpen && menuPanelRef.current && menuButtonRef.current) {
+        const items = [
+          menuButtonRef.current,
+          ...menuPanelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled])"),
+        ].filter((el) => el.getClientRects().length > 0);
+        const i = items.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === -1 || i === items.length - 1 ? 0 : i + 1;
+        e.preventDefault();
+        items[next]?.focus();
+        return;
+      }
       if (e.key !== "Escape") return;
       if (menuOpen) menuButtonRef.current?.focus();
       if (megaOpen) megaButtonRef.current?.focus();
+      if (searchOpen) searchButtonRef.current?.focus();
       closeAll();
     };
     window.addEventListener("keydown", onKey);
@@ -100,6 +115,11 @@ export default function Navbar({ announcement, categories, isHome, account: acco
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
+
+  // Move focus into the mobile menu (the panel itself, so phones don't pop the keyboard).
+  useEffect(() => {
+    if (menuOpen) menuPanelRef.current?.focus({ preventScroll: true });
+  }, [menuOpen]);
 
   // Hover intent for the mega-menu (mouse only; touch and keyboard use the button).
   const openMegaSoon = (e: React.PointerEvent) => {
@@ -205,7 +225,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
                     >
                       <div className="container-luxe grid grid-cols-12 gap-10 py-10 xl:py-12">
                         <div className="col-span-3 flex flex-col">
-                          <p className="eyebrow flex items-center gap-3 text-gold">
+                          <p className="eyebrow flex items-center gap-3 text-gold-ink">
                             <span aria-hidden className="h-px w-6 bg-current" />
                             Collections
                           </p>
@@ -282,7 +302,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
             <span
               aria-hidden
               className={`eyebrow mt-1.5 pl-[0.42em] text-[0.48rem] leading-none tracking-[0.42em] transition-colors duration-700 sm:text-[0.5rem] ${
-                transparent ? "text-gold-soft" : "text-gold"
+                transparent ? "text-gold-soft" : "text-gold-ink"
               }`}
             >
               Est. 1987
@@ -292,6 +312,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
           {/* Right: utilities (only the bag below lg) */}
           <div className="-mr-3 flex items-center justify-end gap-0.5 lg:gap-1">
             <button
+              ref={searchButtonRef}
               type="button"
               className={`${iconBtn} hidden lg:grid`}
               aria-label="Search"
@@ -369,11 +390,13 @@ export default function Navbar({ announcement, categories, isHome, account: acco
             />
             <motion.div
               key="panel"
+              ref={menuPanelRef}
+              tabIndex={-1}
               id={menuId}
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="absolute left-0 top-full flex h-[calc(100dvh-100%)] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain border-r border-line bg-cream text-charcoal lg:hidden"
+              className="absolute left-0 top-full flex h-[calc(100dvh-100%)] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain border-r border-line bg-cream text-charcoal outline-none lg:hidden"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -381,7 +404,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
             >
               <SearchForm id={`${menuId}-q`} onSubmit={closeAll} className="mx-7 mt-6 border-b border-line pb-3" />
 
-              <p className="eyebrow mt-9 px-7 text-[0.6rem] text-gold">Collections</p>
+              <p className="eyebrow mt-9 px-7 text-[0.6rem] text-gold-ink">Collections</p>
               <ul className="mt-2 flex flex-col px-7">
                 {[
                   ...categories.map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })),
@@ -420,7 +443,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
               <div className="mt-auto flex flex-col gap-5 px-7 pb-10 pt-10">
                 {account ? (
                   <div>
-                    <p className="eyebrow text-[0.58rem] text-gold">Signed in as {account.firstName}</p>
+                    <p className="eyebrow text-[0.58rem] text-gold-ink">Signed in as {account.firstName}</p>
                     <div className="mt-2 flex flex-wrap gap-x-8">
                       {ACCOUNT_LINKS.map((l) => (
                         <Link key={l.href} href={l.href} onNavigate={closeAll} className="eyebrow flex min-h-11 items-center text-[0.62rem]">
@@ -457,7 +480,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
                       href={href}
                       aria-label={label}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="grid size-11 place-items-center hover:text-gold"
                     >
                       <Icon className="size-5" />
@@ -488,7 +511,7 @@ function SearchForm({
 }) {
   return (
     <Form action="/shop" onSubmit={onSubmit} className={`flex items-center gap-4 ${className}`}>
-      <Search aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold" />
+      <Search aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold-ink" />
       <label htmlFor={id} className="sr-only">
         Search the collection
       </label>

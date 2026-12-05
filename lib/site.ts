@@ -42,18 +42,21 @@ export const CONTACT = {
  * goes through here to keep site name, locale and type.) The share image is
  * the brand card from app/opengraph-image.tsx unless `image` is given.
  */
-export const DEFAULT_SHARE_ALT = "Mundke Jewels: fine jewellery handcrafted in Pune since 1987";
+const DEFAULT_SHARE_ALT = "Mundke Jewels: fine jewellery handcrafted in Pune since 1987";
 
 export function pageMetadata({
   title,
   description,
   path,
   image,
+  noindex = false,
 }: {
   title: string;
   description: string;
   path: string;
   image?: { url: string; alt: string; width?: number; height?: number };
+  /** Private pages (bag, checkout, account): never indexed, even when ALLOW_INDEXING is "true". */
+  noindex?: boolean;
 }): Metadata {
   const fullTitle = `${title} | ${SITE_NAME}`;
   // A page-level openGraph replaces the root one, including the root's
@@ -64,6 +67,7 @@ export function pageMetadata({
     title,
     description,
     alternates: { canonical: path },
+    ...(noindex ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title: fullTitle,
       description,

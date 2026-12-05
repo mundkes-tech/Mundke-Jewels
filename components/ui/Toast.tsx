@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { EASE_LUXE } from "@/lib/motion";
 import { useIsClient } from "@/lib/use-is-client";
 
-export interface ToastAction {
+interface ToastAction {
   label: string;
   onClick: () => void;
 }

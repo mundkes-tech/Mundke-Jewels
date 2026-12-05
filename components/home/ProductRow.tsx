@@ -1,11 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { catalogueOrNull } from "@/lib/products";
 import type { Product } from "@/lib/types";
-import Button from "../Button";
-import CatalogueUnavailable from "../CatalogueUnavailable";
-import FadeIn from "../FadeIn";
-import ProductCard from "../ProductCard";
-import SectionHeading from "../SectionHeading";
+import Button from "../ui/Button";
+import CatalogueUnavailable from "../ui/CatalogueUnavailable";
+import FadeIn from "../ui/FadeIn";
+import ProductCard from "../product/ProductCard";
+import SectionHeading from "../ui/SectionHeading";
 import { ProductCardSkeleton } from "../shop/ShopSkeleton";
 
 const ROW_CLASSES =

@@ -5,7 +5,6 @@ import { AuthError } from "next-auth";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { BCRYPT_COST, auth, signIn, signOut, updateSession } from "@/auth";
-import { Order } from "@/models/Order";
 import { User } from "@/models/User";
 import {
   type AccountFormState,
@@ -18,7 +17,8 @@ import {
 import { dbConnect } from "../db";
 import { HONEYPOT_FIELD } from "../enquiry";
 import { clientIp, rateLimit } from "../rate-limit";
-import { sendWelcomeEmail } from "../welcome-email";
+import { CHECKOUT_SIGN_IN_HREF } from "../checkout-link";
+import { onAccountCreated } from "../account-created";
 
 /*
  * Account actions. Messages never say whether an email is registered:
@@ -106,24 +106,18 @@ export async function registerAction(_prev: AccountFormState, formData: FormData
     return fail("We couldn't create your account just now. Please try again in a moment.", values);
   }
 
-  try {
-    // Earlier guest orders placed with this email now appear under the account.
-    const linked = await Order.updateMany(
-      { "customer.email": email, userId: { $exists: false }, status: { $in: ["paid", "shipped", "delivered"] } },
-      { $set: { userId } },
-    );
-    if (linked.modifiedCount) console.info(`[auth] linked ${linked.modifiedCount} earlier order(s) to a new account`);
-  } catch (error) {
-    console.error("[auth] could not link earlier orders:", error instanceof Error ? error.message : error);
-  }
-
-  await sendWelcomeEmail({ id: userId, name, email }); // never throws
+  await onAccountCreated({ id: userId, name, email }); // never throws
 
   return signInOrFail(email, password, callbackUrl, values);
 }
 
 export async function signOutAction(): Promise<void> {
   await signOut({ redirectTo: "/" });
+}
+
+/** "Not you? Sign out" on /checkout: sign out, then sign in as someone else and come back. */
+export async function switchAccountAction(): Promise<void> {
+  await signOut({ redirectTo: CHECKOUT_SIGN_IN_HREF });
 }
 
 export async function updateNameAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {

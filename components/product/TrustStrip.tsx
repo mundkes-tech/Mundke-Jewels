@@ -13,7 +13,7 @@ export default function TrustStrip() {
     <ul className="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-4">
       {items.map(({ label, Icon }) => (
         <li key={label} className="flex items-center justify-center gap-2.5 bg-cream px-2 py-4 sm:flex-col sm:gap-2">
-          <Icon aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold" />
+          <Icon aria-hidden strokeWidth={1} className="size-5 shrink-0 text-gold-ink" />
           <span className="eyebrow text-center text-[0.52rem] leading-snug tracking-[0.18em] text-charcoal/75">
             {label}
           </span>

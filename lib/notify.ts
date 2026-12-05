@@ -2,7 +2,7 @@ import "server-only";
 import { maskEmail, ownerEmail, sendEmail } from "./email";
 import { ownerEnquiryEmail, type EmailEnquiry } from "./emails/templates";
 
-export type EnquiryNotification = EmailEnquiry;
+type EnquiryNotification = EmailEnquiry;
 
 /**
  * OWNER NOTIFICATION HOOK. Called after every saved enquiry (contact and

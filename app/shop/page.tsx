@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense, type ReactNode } from "react";
-import FadeIn from "@/components/FadeIn";
+import FadeIn from "@/components/ui/FadeIn";
 import ActiveFilters from "@/components/shop/ActiveFilters";
 import AnimatedGrid from "@/components/shop/AnimatedGrid";
 import CategoryTabs from "@/components/shop/CategoryTabs";
@@ -12,15 +12,17 @@ import ShopCard from "@/components/shop/ShopCard";
 import { CustomDesignBand, ShowingCount } from "@/components/shop/ShopEnd";
 import { PendingFade, ShopNavigationProvider } from "@/components/shop/ShopNavigation";
 import { ShopResultsSkeleton } from "@/components/shop/ShopSkeleton";
-import { activeFilterCount, parseShopFilters, shopHref } from "@/lib/catalog";
-import CatalogueUnavailable from "@/components/CatalogueUnavailable";
+import { activeFilterCount, CATEGORY_OPTIONS, parseShopFilters, shopHref } from "@/lib/catalog";
+import CatalogueUnavailable from "@/components/ui/CatalogueUnavailable";
+import JsonLd from "@/components/ui/JsonLd";
 import { catalogueOrNull, getProducts, queryProducts } from "@/lib/products";
+import { breadcrumbJsonLd } from "@/lib/seo";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "The Collection",
   description:
-    "Shop BIS hallmarked gold, IGI certified diamonds and bridal jewellery from Mundke Jewels, Pune: necklaces, earrings, rings and bangles, filtered by metal, occasion and price.",
+    "Shop BIS hallmarked gold, IGI certified diamonds and bridal jewellery from Mundke Jewels, Pune: necklaces, earrings, rings and bangles for every occasion.",
   path: "/shop",
 });
 
@@ -51,7 +53,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
     <>
       <header className="container-luxe flex flex-col items-center pt-[calc(var(--header-h)+3.25rem)] text-center md:pt-[calc(var(--header-h)+4rem)]">
         <FadeIn>
-          <p className="eyebrow flex items-center gap-4 text-gold">
+          <p className="eyebrow flex items-center gap-4 text-gold-ink">
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />
             Fine Jewellery
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />
@@ -87,7 +89,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
 /** A gold hairline with a small diamond at its centre. */
 function Ornament() {
   return (
-    <div aria-hidden className="my-7 flex items-center gap-3 text-gold md:my-8">
+    <div aria-hidden className="my-7 flex items-center gap-3 text-gold-ink md:my-8">
       <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold/70" />
       <span className="size-[5px] rotate-45 border border-gold" />
       <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold/70" />
@@ -120,8 +122,17 @@ async function ShopResults({ searchParams }: { searchParams: SearchParams }) {
   }));
   if (showBreak) items.splice(BREAK_AFTER, 0, { id: "editorial-break", node: <EditorialBreak />, full: true });
 
+  const category = CATEGORY_OPTIONS.find((c) => c.value === filters.category);
+
   return (
     <ShopNavigationProvider>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "The Collection", path: "/shop" },
+          ...(category ? [{ name: category.label, path: `/shop?category=${category.value}` }] : []),
+        ])}
+      />
       <CategoryTabs filters={filters} />
       <FilterBar filters={filters} count={products.length} />
       <ActiveFilters filters={filters} />
@@ -132,6 +143,7 @@ async function ShopResults({ searchParams }: { searchParams: SearchParams }) {
             <CatalogueUnavailable />
           ) : products.length > 0 ? (
             <>
+              <h2 className="sr-only">Pieces in the collection</h2>
               <AnimatedGrid items={items} className={SHOP_GRID} resetKey={shopHref(filters)} />
               <ShowingCount shown={products.length} total={total} />
             </>
@@ -147,7 +159,7 @@ async function ShopResults({ searchParams }: { searchParams: SearchParams }) {
 function EmptyState({ clearHref }: { clearHref: string }) {
   return (
     <FadeIn className="mx-auto flex max-w-md flex-col items-center py-16 text-center md:py-24">
-      <p className="eyebrow text-[0.6rem] text-gold">No pieces found</p>
+      <p className="eyebrow text-[0.6rem] text-gold-ink">No pieces found</p>
       <h2 className="mt-6 text-[2rem] leading-tight md:text-[2.5rem]">
         Nothing matches <em className="text-maroon">just yet</em>
       </h2>

@@ -1,6 +1,6 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
-import FadeIn from "@/components/FadeIn";
+import FadeIn from "@/components/ui/FadeIn";
 import MapPlaceholder from "@/components/content/MapPlaceholder";
 import PageHeader from "@/components/content/PageHeader";
 import ContactForm from "@/components/forms/ContactForm";
@@ -16,11 +16,11 @@ export const metadata = pageMetadata({
 function Detail({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <div className="flex gap-5 border-t border-line py-6">
-      <span aria-hidden className="mt-0.5 text-gold">
+      <span aria-hidden className="mt-0.5 text-gold-ink">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="eyebrow text-[0.58rem] text-gold">{label}</p>
+        <p className="eyebrow text-[0.58rem] text-gold-ink">{label}</p>
         <div className="mt-2.5 text-[0.95rem] leading-relaxed">{children}</div>
       </div>
     </div>
@@ -56,12 +56,12 @@ export default function ContactPage() {
                   <p className="text-muted">{CONTACT.city}</p>
                 </Detail>
                 <Detail icon={<Phone strokeWidth={1} className={iconClass} />} label="Telephone">
-                  <a href={CONTACT.phoneHref} className="link-underline max-md:-my-2.5 max-md:py-2.5 [--underline-color:var(--color-gold)]">
+                  <a href={CONTACT.phoneHref} className="link-underline max-lg:-my-2.5 max-lg:py-2.5 [--underline-color:var(--color-gold)]">
                     {CONTACT.phone}
                   </a>
                 </Detail>
                 <Detail icon={<Mail strokeWidth={1} className={iconClass} />} label="Email">
-                  <a href={`mailto:${CONTACT.email}`} className="link-underline break-all max-md:-my-2.5 max-md:py-2.5 [--underline-color:var(--color-gold)]">
+                  <a href={`mailto:${CONTACT.email}`} className="link-underline break-all max-lg:-my-2.5 max-lg:py-2.5 [--underline-color:var(--color-gold)]">
                     {CONTACT.email}
                   </a>
                 </Detail>
@@ -70,7 +70,7 @@ export default function ContactPage() {
                     href={CONTACT.whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-underline max-md:-my-2.5 max-md:py-2.5 [--underline-color:var(--color-gold)]"
+                    className="link-underline max-lg:-my-2.5 max-lg:py-2.5 [--underline-color:var(--color-gold)]"
                   >
                     Message our concierge<span className="sr-only"> (opens WhatsApp in a new tab)</span>
                   </a>
@@ -92,7 +92,7 @@ export default function ContactPage() {
           <div className="lg:col-span-6 lg:col-start-7">
             <div>
               <FadeIn>
-                <p className="eyebrow flex items-center gap-4 text-gold">
+                <p className="eyebrow flex items-center gap-4 text-gold-ink">
                   <span aria-hidden className="h-px w-8 bg-current opacity-70" />
                   Write to us
                 </p>

@@ -6,9 +6,10 @@ import { X } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { buttonClasses } from "../Button";
+import { buttonClasses } from "../ui/Button";
 import { EASE_LUXE } from "@/lib/motion";
 import { useIsClient } from "@/lib/use-is-client";
+import { checkoutLink } from "@/lib/checkout-link";
 import { useModal } from "@/lib/use-modal";
 import CartLineItem, { AnimatedNumber } from "./CartLineItem";
 import ShippingProgress from "./ShippingProgress";
@@ -16,7 +17,8 @@ import { useStore } from "./StoreProvider";
 
 /** Slide-in bag from the right; opens after every Add to Cart. */
 export default function MiniCart() {
-  const { miniCartOpen: open, closeMiniCart, lines, cartCount, subtotal } = useStore();
+  const { miniCartOpen: open, closeMiniCart, signedIn, lines, cartCount, subtotal } = useStore();
+  const checkout = checkoutLink(signedIn, "Checkout");
   const isClient = useIsClient();
   const reduce = useReducedMotion();
   const titleId = useId();
@@ -123,8 +125,8 @@ export default function MiniCart() {
                     <Link href="/cart" onNavigate={closeMiniCart} className={buttonClasses("outline", "dark", "px-4")}>
                       View Bag
                     </Link>
-                    <Link href="/checkout" onNavigate={closeMiniCart} className={buttonClasses("primary", "dark", "px-4")}>
-                      Checkout
+                    <Link href={checkout.href} onNavigate={closeMiniCart} className={buttonClasses("primary", "dark", "px-4")}>
+                      {checkout.label}
                     </Link>
                   </div>
                 </div>

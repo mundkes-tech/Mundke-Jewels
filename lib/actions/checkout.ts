@@ -14,21 +14,27 @@ import { STRIPE_MAX_AMOUNT_PAISE, getStripe } from "../stripe";
 /*
  * createCheckoutSession: the only path from the bag to Stripe.
  *
+ * Accounts only: with no signed-in user it returns AUTH_REQUIRED and creates
+ * nothing (no Stripe session, no order). Who is buying comes from the server
+ * session alone; the client never sends a user id or an email.
+ *
  * The client sends identifiers only. Everything that matters (names, prices,
  * stock, valid sizes and metals, shipping) is re-read from MongoDB here; any
  * other field the client sends, such as a price, is dropped before it is read.
  */
 
 /** What the client may send. Anything else in the payload is ignored. */
-export interface CheckoutLineInput {
+interface CheckoutLineInput {
   productId: string;
   size?: string;
   metal?: string;
   quantity: number;
 }
 
-export interface CheckoutState {
+interface CheckoutState {
   error: string;
+  /** AUTH_REQUIRED: signed out (or the session expired); send the client to sign in. */
+  code?: "AUTH_REQUIRED";
 }
 
 const MAX_LINES = 25;
@@ -63,6 +69,10 @@ function sanitize(input: unknown): CheckoutLineInput[] {
 const IMAGE_PARAMS = "auto=format&fit=crop&w=800&q=80";
 
 export async function createCheckoutSession(input: unknown): Promise<CheckoutState> {
+  // Identity first, before anything is read or created.
+  const user = await currentUser();
+  if (!user) return { code: "AUTH_REQUIRED", error: "Please sign in to complete your purchase. Your bag is saved." };
+
   const lines = sanitize(input);
   if (lines.length === 0) return { error: "Your bag is empty. Add a piece to continue." };
 
@@ -156,8 +166,7 @@ export async function createCheckoutSession(input: unknown): Promise<CheckoutSta
       });
     }
 
-    // Signed in: the order belongs to the account and Stripe starts with their email.
-    const user = await currentUser();
+    // The order belongs to the account; Stripe receives the account email (fixed on its page).
     const orderNumber = await nextOrderNumber();
     const siteUrl = await getSiteUrl();
     const stripe = getStripe();
@@ -166,10 +175,10 @@ export async function createCheckoutSession(input: unknown): Promise<CheckoutSta
       mode: "payment",
       currency: "inr",
       line_items: lineItems,
-      client_reference_id: orderNumber,
-      metadata: { orderNumber, ...(user ? { userId: user.id } : {}) },
-      ...(user ? { customer_email: user.email } : {}),
-      payment_intent_data: { metadata: { orderNumber }, description: `Mundke Jewels order ${orderNumber}` },
+      client_reference_id: `${user.id}:${orderNumber}`,
+      metadata: { orderNumber, userId: user.id },
+      customer_email: user.email,
+      payment_intent_data: { metadata: { orderNumber, userId: user.id }, description: `Mundke Jewels order ${orderNumber}` },
       shipping_address_collection: { allowed_countries: ["IN"] },
       phone_number_collection: { enabled: true },
       billing_address_collection: "auto",
@@ -185,7 +194,8 @@ export async function createCheckoutSession(input: unknown): Promise<CheckoutSta
         orderNumber,
         stripeSessionId: session.id,
         status: "pending",
-        ...(user ? { userId: user.id, customer: { name: user.name, email: user.email } } : {}),
+        userId: user.id,
+        customer: { name: user.name, email: user.email },
         items,
         subtotal,
         shipping,

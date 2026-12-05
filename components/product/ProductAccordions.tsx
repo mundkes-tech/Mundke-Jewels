@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import AccordionItem from "../Accordion";
+import AccordionItem from "../ui/Accordion";
 import GoldValue from "./GoldValue";
 import { careGuideFor, certificationFor } from "@/lib/product-info";
 import type { Product } from "@/lib/types";

@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { RefreshCcw, ShieldCheck, Truck, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { buttonClasses } from "../Button";
+import { buttonClasses } from "../ui/Button";
+import { checkoutLink } from "@/lib/checkout-link";
 import { EASE_LUXE } from "@/lib/motion";
 import CartLineItem, { AnimatedNumber } from "./CartLineItem";
 import ShippingProgress from "./ShippingProgress";
@@ -18,7 +19,8 @@ const TRUST: { label: string; Icon: LucideIcon }[] = [
 
 /** Lines on the left, a sticky summary on the right (stacked on mobile). */
 export default function CartView() {
-  const { ready, lines, cartCount, subtotal, shipping, wishlist } = useStore();
+  const { ready, signedIn, lines, cartCount, subtotal, shipping, wishlist } = useStore();
+  const checkout = checkoutLink(signedIn, "Proceed to Checkout");
   const reduce = useReducedMotion();
 
   if (!ready) return <CartSkeleton />;
@@ -63,6 +65,7 @@ export default function CartView() {
           </span>
           <span className="eyebrow text-[0.6rem] text-muted">Total</span>
         </div>
+        <h2 className="sr-only">Pieces in your bag</h2>
         <ul>
           <AnimatePresence initial={false}>
             {lines.map((line) => (
@@ -120,14 +123,14 @@ export default function CartView() {
             <ShippingProgress subtotal={subtotal} />
           </div>
 
-          <Link href="/checkout" className={buttonClasses("primary", "dark", "mt-8 w-full")}>
-            Proceed to Checkout
+          <Link href={checkout.href} className={buttonClasses("primary", "dark", "mt-8 w-full")}>
+            {checkout.label}
           </Link>
 
           <ul className="mt-8 grid grid-cols-3 gap-2 border-t border-line pt-7">
             {TRUST.map(({ label, Icon }) => (
               <li key={label} className="flex flex-col items-center gap-2.5 text-center">
-                <Icon aria-hidden strokeWidth={1} className="size-5 text-gold" />
+                <Icon aria-hidden strokeWidth={1} className="size-5 text-gold-ink" />
                 <span className="eyebrow text-[0.5rem] leading-snug tracking-[0.16em] text-charcoal/75">{label}</span>
               </li>
             ))}

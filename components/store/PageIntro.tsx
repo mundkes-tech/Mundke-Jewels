@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import FadeIn from "../FadeIn";
+import FadeIn from "../ui/FadeIn";
 
 /** Static, prerendered heading shared by /cart and /wishlist. */
 export default function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
   return (
     <FadeIn y={16} className="border-b border-line pb-8 md:pb-10">
-      <p className="eyebrow flex items-center gap-4 text-gold">
+      <p className="eyebrow flex items-center gap-4 text-gold-ink">
         <span aria-hidden className="h-px w-8 bg-current opacity-70" />
         {eyebrow}
       </p>

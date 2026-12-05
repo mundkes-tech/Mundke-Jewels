@@ -42,7 +42,7 @@ export function careGuideFor(product: Product): string[] {
   }
 }
 
-export const WHATSAPP_NUMBER = "912024450000";
+const WHATSAPP_NUMBER = "912024450000";
 
 export function whatsappHref(product: Product, priceLabel: string): string {
   const text = `Hello Mundke Jewels, I would like to know more about the ${product.name} (${priceLabel}).`;

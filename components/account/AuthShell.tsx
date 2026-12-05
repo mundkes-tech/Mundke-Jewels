@@ -15,6 +15,7 @@ export default function AuthShell({
   title,
   intro,
   tabQuery = "",
+  note,
   children,
 }: {
   mode: "login" | "register";
@@ -22,6 +23,8 @@ export default function AuthShell({
   intro: string;
   /** "?callbackUrl=…" to keep on the other tab. */
   tabQuery?: string;
+  /** A short line above the form, e.g. when signing in leads back to checkout. */
+  note?: string;
   children: ReactNode;
 }) {
   const tabs = [
@@ -56,7 +59,7 @@ export default function AuthShell({
 
       <div className="flex items-start justify-center px-5 pb-24 pt-14 sm:px-10 md:pt-20 lg:items-center lg:py-20">
         <div className="w-full max-w-[26rem]">
-          <p className="eyebrow flex items-center gap-4 text-gold">
+          <p className="eyebrow flex items-center gap-4 text-gold-ink">
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />
             My Account
           </p>
@@ -81,7 +84,13 @@ export default function AuthShell({
             })}
           </nav>
 
-          <div className="mt-10">{children}</div>
+          {note && (
+            <p role="note" className="mt-8 border-l border-gold pl-4 text-sm leading-relaxed text-charcoal/80">
+              {note}
+            </p>
+          )}
+
+          <div className={note ? "mt-8" : "mt-10"}>{children}</div>
         </div>
       </div>
     </section>

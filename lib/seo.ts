@@ -1,6 +1,7 @@
+import { isValidElement, type ReactNode } from "react";
 import { getCategoryName } from "./categories";
 import { formatPrice } from "./format";
-import { SITE_NAME, SITE_URL } from "./site";
+import { CONTACT, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 import type { Product } from "./types";
 
 /** "₹4,28,500 · 22K gold with kundan. A temple necklace…", trimmed for search snippets. */
@@ -38,7 +39,92 @@ export function productJsonLd(product: Product) {
   };
 }
 
+/** schema.org Organization (a jewellery store) and WebSite with site search, for the home page. */
+export function organizationJsonLd() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "JewelryStore",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon/512`,
+      image: `${SITE_URL}/opengraph-image`,
+      foundingDate: "1987",
+      telephone: CONTACT.phone,
+      email: CONTACT.email,
+      priceRange: "₹₹₹",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: CONTACT.street,
+        addressLocality: "Pune",
+        postalCode: "411030",
+        addressRegion: "Maharashtra",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/shop?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+}
+
+/** schema.org BreadcrumbList; the last item may omit `path` (the current page). */
+export function breadcrumbJsonLd(items: { name: string; path?: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      ...(item.path ? { item: `${SITE_URL}${item.path === "/" ? "" : item.path}` } : {}),
+    })),
+  };
+}
+
+/** Plain text of a React node (for JSON-LD built from JSX content). */
+export function nodeText(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(nodeText).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    const text = nodeText(node.props.children);
+    // Block elements read as separate sentences.
+    return typeof node.type === "string" && /^(p|li|div|tr|h[1-6])$/.test(node.type) ? `${text} ` : text;
+  }
+  return "";
+}
+
+/** schema.org FAQPage from question / answer pairs (answers as JSX). */
+export function faqJsonLd(items: { q: string; a: ReactNode }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: nodeText(item.a).replace(/\s+/g, " ").trim() },
+    })),
+  };
+}
+
+/** A backslash, "u003c": the JSON escape for "<", so script content can never contain "</script". */
+const LT_ESCAPE = `${String.fromCharCode(92)}u003c`;
+
 /** Serialises JSON-LD for a <script> tag, escaping "<" so content can never close the tag. */
 export function jsonLdString(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\u003c");
+  return JSON.stringify(data).replace(/</g, LT_ESCAPE);
 }

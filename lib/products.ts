@@ -131,11 +131,6 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   return (await cachedBySlug(slug)) ?? undefined;
 }
 
-export async function getProductsByCategory(category: CategorySlug): Promise<Product[]> {
-  const all = await getProducts();
-  return all.filter((p) => p.category === category);
-}
-
 /** Pick one product per category in turn, so a row never shows two of a kind. */
 function interleaveByCategory(list: Product[], limit: number): Product[] {
   const queues = categories.map((c) => list.filter((p) => p.category === c.slug));

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export interface Crumb {
+interface Crumb {
   label: string;
   href?: string;
 }
@@ -14,7 +14,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
           return (
             <li key={item.label} className="flex items-center gap-3">
               {item.href && !last ? (
-                <Link href={item.href} className="link-underline inline-flex min-h-11 items-center transition-colors hover:text-charcoal md:inline-block md:min-h-0 md:py-2">
+                <Link href={item.href} className="link-underline inline-flex min-h-11 items-center transition-colors hover:text-charcoal lg:inline-block lg:min-h-0 lg:py-2">
                   {item.label}
                 </Link>
               ) : (
@@ -23,7 +23,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
                 </span>
               )}
               {!last && (
-                <span aria-hidden className="text-gold">
+                <span aria-hidden className="text-gold-ink">
                   /
                 </span>
               )}

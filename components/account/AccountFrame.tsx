@@ -27,7 +27,7 @@ export default function AccountFrame({
 }) {
   return (
     <div className="container-luxe pb-28 pt-[calc(var(--header-h)+3.25rem)] md:pb-36 md:pt-[calc(var(--header-h)+4rem)]">
-      <p className="eyebrow flex items-center gap-4 text-gold">
+      <p className="eyebrow flex items-center gap-4 text-gold-ink">
         <span aria-hidden className="h-px w-8 bg-current opacity-70" />
         {eyebrow}
       </p>
@@ -72,7 +72,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
         ? "border-line text-charcoal/70"
         : status === "delivered"
           ? "border-charcoal/30 text-charcoal"
-          : "border-gold/50 text-gold";
+          : "border-gold/50 text-gold-ink";
   return (
     <span className={`eyebrow inline-flex items-center whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.52rem] tracking-[0.22em] ${tone}`}>
       {STATUS_LABEL[status] ?? status}

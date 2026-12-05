@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import CartView from "@/components/store/CartView";
 import PageIntro from "@/components/store/PageIntro";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Shopping Bag",
-  description: "Review the pieces in your Mundke Jewels bag. Free insured delivery across India on orders over ₹10,000.",
-  robots: { index: false, follow: false },
-};
+  description:
+    "Review the pieces in your Mundke Jewels bag, adjust sizes and quantities, and enjoy complimentary insured delivery across India on orders over ₹10,000.",
+  path: "/cart",
+  noindex: true,
+});
 
 export default function CartPage() {
   return (

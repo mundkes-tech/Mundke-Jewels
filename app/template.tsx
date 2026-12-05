@@ -1,18 +1,10 @@
-"use client";
-
-import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { EASE_LUXE } from "@/lib/motion";
 
-/** Soft cross-fade on every route change. */
+/**
+ * Soft fade-and-rise on every route change. A template re-mounts on each
+ * navigation, so the CSS animation (.route-enter in globals.css) replays; being
+ * CSS, it also runs on the first load before any JavaScript has arrived.
+ */
 export default function Template({ children }: { children: ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: EASE_LUXE }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="route-enter">{children}</div>;
 }

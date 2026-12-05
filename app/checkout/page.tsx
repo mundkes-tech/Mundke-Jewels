@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { currentUser } from "@/auth";
-import CheckoutView from "@/components/checkout/CheckoutView";
+import CheckoutView, { CheckoutSkeleton } from "@/components/checkout/CheckoutView";
 import PageIntro from "@/components/store/PageIntro";
+import { CHECKOUT_SIGN_IN_HREF } from "@/lib/checkout-link";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Secure Checkout",
-  description: "Review your order and pay securely with Stripe. Insured delivery across India.",
-  robots: { index: false, follow: false },
-};
+  description:
+    "Review your Mundke Jewels order and pay securely with Stripe. Every piece is BIS hallmarked, certified and delivered fully insured across India.",
+  path: "/checkout",
+  noindex: true,
+});
 
+/**
+ * Checkout needs an account. proxy.ts sends signed-out visitors to
+ * /login?callbackUrl=/checkout before anything renders (a real 307); the check
+ * is repeated here (defence in depth), inside Suspense so the shell stays static.
+ */
 export default function CheckoutPage() {
-  // The signed-in client (name and email only), as a promise: the page shell stays static.
-  const client = currentUser().then((u) => (u ? { name: u.name, email: u.email } : null));
   return (
     <section className="container-luxe pb-24 pt-[calc(var(--header-h)+2.5rem)] md:pb-32 md:pt-[calc(var(--header-h)+4rem)]">
       <PageIntro
@@ -22,7 +31,15 @@ export default function CheckoutPage() {
           </>
         }
       />
-      <CheckoutView client={client} />
+      <Suspense fallback={<CheckoutSkeleton />}>
+        <AccountCheckout />
+      </Suspense>
     </section>
   );
+}
+
+async function AccountCheckout() {
+  const user = await currentUser();
+  if (!user) redirect(CHECKOUT_SIGN_IN_HREF);
+  return <CheckoutView client={{ name: user.name, email: user.email }} />;
 }

@@ -36,7 +36,7 @@ export default function SectionHeading({
     >
       <div className={centered ? "flex max-w-2xl flex-col items-center" : "max-w-2xl"}>
         {eyebrow && (
-          <p className={`eyebrow mb-5 flex items-center gap-4 ${light ? "text-gold-soft" : "text-gold"}`}>
+          <p className={`eyebrow mb-5 flex items-center gap-4 ${light ? "text-gold-soft" : "text-gold-ink"}`}>
             <span aria-hidden className="h-px w-8 bg-current opacity-70" />
             {eyebrow}
             {centered && <span aria-hidden className="h-px w-8 bg-current opacity-70" />}

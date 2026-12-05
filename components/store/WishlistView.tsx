@@ -3,8 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import Link from "next/link";
-import { buttonClasses } from "../Button";
-import ProductCard from "../ProductCard";
+import { buttonClasses } from "../ui/Button";
+import ProductCard from "../product/ProductCard";
 import { GRID_CLASSES } from "../shop/grid";
 import { EASE_LUXE } from "@/lib/motion";
 import type { CatalogItem } from "@/lib/types";
@@ -57,6 +57,7 @@ export default function WishlistView() {
       <p className="eyebrow mt-8 text-[0.6rem] text-muted md:mt-10" aria-live="polite">
         {wishlist.length} {wishlist.length === 1 ? "piece" : "pieces"} saved
       </p>
+      <h2 className="sr-only">Saved pieces</h2>
       <ul className={`mt-6 ${GRID_CLASSES}`}>
         <AnimatePresence initial={false} mode="popLayout">
           {wishlist.map((item, i) => (

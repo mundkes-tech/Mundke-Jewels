@@ -24,6 +24,7 @@ export default function Lightbox({ open, images, index, name, onIndexChange, onC
   const isClient = useIsClient();
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const count = images.length;
   const go = (delta: number) => onIndexChange((index + delta + count) % count);
 
@@ -31,7 +32,14 @@ export default function Lightbox({ open, images, index, name, onIndexChange, onC
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        // Keep focus inside the viewer: cycle through its buttons.
+        const items = [...(dialogRef.current?.querySelectorAll<HTMLElement>("button") ?? [])];
+        if (!items.length) return;
+        e.preventDefault();
+        const i = items.indexOf(document.activeElement as HTMLElement);
+        items[e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length].focus();
+      } else if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") onIndexChange((index + 1) % count);
       else if (e.key === "ArrowLeft") onIndexChange((index - 1 + count) % count);
     };
@@ -56,6 +64,7 @@ export default function Lightbox({ open, images, index, name, onIndexChange, onC
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={`${name}, image ${index + 1} of ${count}`}

@@ -3,16 +3,16 @@ import { Suspense } from "react";
 import AuthShell from "@/components/account/AuthShell";
 import { RegisterForm } from "@/components/account/AuthForms";
 import { safeCallbackUrl } from "@/lib/account";
+import { CHECKOUT_PATH, CHECKOUT_SIGN_IN_NOTE } from "@/lib/checkout-link";
 import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  ...pageMetadata({
-    title: "Create an Account",
-    description: "Create a Mundke Jewels account to see every order in one place.",
-    path: "/register",
-  }),
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Create an Account",
+  description:
+    "Create a Mundke Jewels account to keep every order, delivery and certificate in one place. Orders placed earlier with your email appear automatically.",
+  path: "/register",
+  noindex: true,
+});
 
 /** Create an account (same shell as /login; the callbackUrl is read inside Suspense). */
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
@@ -34,6 +34,7 @@ function Register({ callbackUrl }: { callbackUrl: string }) {
     <AuthShell
       mode="register"
       tabQuery={tabQuery}
+      note={callbackUrl === CHECKOUT_PATH ? CHECKOUT_SIGN_IN_NOTE : undefined}
       title={
         <>
           Join the <em className="text-maroon">salon</em>

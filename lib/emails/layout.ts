@@ -89,7 +89,7 @@ export function accent(text: string): string {
   return `<em style="font-style:italic;color:${E.maroon};">${esc(text)}</em>`;
 }
 
-export const DEMO_NOTE =
+const DEMO_NOTE =
   "This is a demo store: payments run in Stripe test mode and no real order has been placed or charged.";
 
 /**
