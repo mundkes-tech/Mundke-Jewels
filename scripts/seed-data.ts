@@ -24,8 +24,8 @@ export const seedProducts: Product[] = [
     description:
       "Hand-worked by temple artisans in the South Indian tradition, with a domed pendant, ruby-set petals and a cascade of gold beads. A bridal heirloom built to be passed down.",
     images: [
-      img("1601121141418-c1caa10a2a0b", "Rani Temple Necklace: a domed gold pendant with rubies on black velvet"),
-      img("1601121141461-9d6647bca1ed", "Rani Temple Necklace shown with matching ruby jhumka earrings"),
+      img("1793054733110-b22c822e97b6", "Rani Temple Necklace in gold with pavé stonework, shown with matching earrings and a ring on soft white fabric"),
+      img("1793054733027-daea491b5cc2", "Rani Temple Necklace set from a side angle, with matching stud earrings and a ring on soft white fabric"),
     ],
     isNew: false,
     isBestseller: true,
@@ -65,8 +65,8 @@ export const seedProducts: Product[] = [
     description:
       "A deep green octagon-cut emerald suspended in a fine gold bezel. Light moves through it with every turn of the head.",
     images: [
-      img("1599643477877-530eb83abc8e", "Emerald Lumière Pendant on a gold link chain"),
-      img("1599643478518-a784e5dc4c8f", "Layered gold pendants with an emerald stone and crescent charm"),
+      img("1728405034299-e2201d05fc70", "Emerald Lumière Pendant: a green gemstone pendant on a fine gold chain, on soft white fabric"),
+      img("1705575554647-4dfba6d7cdd5", "Emerald Lumière Pendant: a closer view of the emerald-cut green stone in its gold bezel"),
     ],
     isNew: true,
     isBestseller: false,
@@ -149,7 +149,7 @@ export const seedProducts: Product[] = [
     description:
       "Deep blue sapphires in an Art Deco frame of baguette-cut white topaz, set in polished sterling silver. Old-world poise at an everyday price.",
     images: [
-      img("1600721391776-b5cd0e0048f9", "Sapphire Halo Drops: a woman tucking her hair behind her ear"),
+      img("1652949715051-323fed65576a", "Sapphire Halo Drops: blue gemstone drop earrings in a diamond halo setting"),
       img("1535632066927-ab7c9ab60908", "Sapphire Halo Drops with baguette diamonds on a green leaf"),
     ],
     isNew: false,

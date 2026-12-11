@@ -15,7 +15,7 @@ export default function CategoryTabs({ filters }: { filters: ShopFilters }) {
   const { navigate } = useShopNavigation();
 
   return (
-    <nav aria-label="Categories" className="mt-10 md:mt-12">
+    <nav aria-label="Categories" className="mt-7 md:mt-8">
       <ul className={TABS_ROW}>
         {CATEGORY_TABS.map((tab) => {
           const active = filters.category === tab.value;

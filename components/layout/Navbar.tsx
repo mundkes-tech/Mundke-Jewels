@@ -20,8 +20,8 @@ interface NavbarProps {
   announcement?: ReactNode;
   /** Shown with a featured image each in the "Collections" mega-menu. */
   categories: Category[];
-  /** Transparent over the home hero. Supplied by NavbarShell (components/NavbarShell.tsx). */
-  isHome: boolean;
+  /** Transparent over a dark photo header (home hero, /shop). Supplied by NavbarShell (components/NavbarShell.tsx). */
+  transparentOverHeader: boolean;
   /**
    * The signed-in client's first name, as a promise from the root layout (never
    * awaited there, so the static shell doesn't wait on cookies). Until it
@@ -32,7 +32,7 @@ interface NavbarProps {
 
 const SCROLL_THRESHOLD = 80;
 
-export default function Navbar({ announcement, categories, isHome, account: accountPromise }: NavbarProps) {
+export default function Navbar({ announcement, categories, transparentOverHeader, account: accountPromise }: NavbarProps) {
   const reduce = useReducedMotion();
   const { ready, cartCount, wishlist, bagPulse, openMiniCart } = useStore();
   const wishlistCount = wishlist.length;
@@ -53,7 +53,7 @@ export default function Navbar({ announcement, categories, isHome, account: acco
   const megaTimer = useRef<number | undefined>(undefined);
 
   const overlayOpen = menuOpen || searchOpen || megaOpen;
-  const transparent = isHome && !scrolled && !overlayOpen;
+  const transparent = transparentOverHeader && !scrolled && !overlayOpen;
 
   useEffect(() => {
     let live = true;

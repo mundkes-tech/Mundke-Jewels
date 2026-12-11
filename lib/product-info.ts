@@ -44,7 +44,7 @@ export function careGuideFor(product: Product): string[] {
 
 const WHATSAPP_NUMBER = "912024450000";
 
-export function whatsappHref(product: Product, priceLabel: string): string {
+export function whatsappHref(product: Pick<Product, "name">, priceLabel: string): string {
   const text = `Hello Mundke Jewels, I would like to know more about the ${product.name} (${priceLabel}).`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }

@@ -1,40 +1,58 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatPrice } from "@/lib/format";
 import type { CatalogItem } from "@/lib/types";
-import type { ReactNode } from "react";
+import QuickViewButton from "./QuickViewButton";
 import WishlistButton from "./WishlistButton";
 
+/** Every card's photo sits on the same warm ivory and is tinted the same way. */
+const PHOTO =
+  "object-cover mix-blend-multiply [filter:saturate(1.05)_sepia(0.06)] transition-[opacity,transform] duration-[700ms,2200ms] ease-[var(--ease-luxe)] motion-reduce:transition-none";
+
+const DEFAULT_SIZES = "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw";
+
 interface ProductCardProps {
-  /** A full Product or the lighter CatalogItem (the wishlist page renders from the client store). */
   product: CatalogItem;
-  /** Pass the next/image sizes hint for the grid this card sits in. */
   sizes?: string;
   priority?: boolean;
-  /** Extra actions under the price (e.g. "Move to Bag" on the wishlist). */
+  /** Small gold text label ("New" only, never "Bestseller"). The page/row decides, so it can cap labels per section. */
+  label?: string;
+  /** "large" for the Bestsellers strip's bigger cards; otherwise the standard grid size. */
+  size?: "default" | "large";
+  /** Extra controls under the price, e.g. the wishlist's "Move to Bag" / "Remove". */
   actions?: ReactNode;
 }
 
-const categoryLabel: Record<CatalogItem["category"], string> = {
-  necklaces: "Necklace",
-  earrings: "Earrings",
-  rings: "Ring",
-  bangles: "Bangle",
-};
-
+/**
+ * The one product card used everywhere: /shop, the home page rows, /bridal,
+ * /wishlist and "Complete the look". A 4:5 ivory frame with a thin gold
+ * hairline that fades in on hover, a cross-fade to the second photo with a
+ * slow zoom, a thin heart (always visible on touch), a "Quick view" bar on
+ * desktop that opens the shared modal (QuickViewProvider, mounted once in
+ * the root layout), and centred metal / name / price below with a gold rule
+ * that grows on hover. Every hover effect is CSS (group-hover); the heart
+ * and quick-view bar are the only client islands.
+ */
 export default function ProductCard({
   product,
-  sizes = "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 75vw",
+  sizes = DEFAULT_SIZES,
   priority = false,
+  label,
+  size = "default",
   actions,
 }: ProductCardProps) {
-  const [primary, secondary] = product.images;
+  const [primary, secondary = primary] = product.images;
   const href = `/product/${product.slug}`;
-  const badge = product.isNew ? "New" : product.isBestseller ? "Bestseller" : null;
+  const large = size === "large";
 
   return (
     <article className="group relative">
       <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 opacity-0 ring-1 ring-inset ring-gold/60 transition-opacity duration-700 group-hover:opacity-100"
+        />
         <Link href={href} aria-label={product.name} className="absolute inset-0 block">
           <Image
             src={primary.src}
@@ -42,9 +60,10 @@ export default function ProductCard({
             fill
             sizes={sizes}
             preload={priority}
+            loading={priority ? "eager" : undefined}
             placeholder={primary.blurDataURL ? "blur" : "empty"}
             blurDataURL={primary.blurDataURL}
-            className="object-cover transition-transform duration-[1400ms] ease-[var(--ease-luxe)] group-hover:scale-[1.06] motion-reduce:transition-none"
+            className={`${PHOTO} can-hover:group-hover:scale-[1.03] can-hover:group-hover:opacity-0`}
           />
           <Image
             src={secondary.src}
@@ -52,38 +71,32 @@ export default function ProductCard({
             aria-hidden
             fill
             sizes={sizes}
-            className="object-cover opacity-0 transition-[opacity,transform] duration-[900ms] ease-[var(--ease-luxe)] group-hover:scale-[1.03] group-hover:opacity-100 motion-reduce:transition-none"
+            className={`${PHOTO} opacity-0 can-hover:group-hover:scale-[1.03] can-hover:group-hover:opacity-100`}
           />
         </Link>
 
-        {badge && (
-          <span className="eyebrow pointer-events-none absolute left-3 top-3 bg-cream/90 px-2.5 py-2 text-[0.55rem] md:left-4 md:top-4 md:px-3 md:text-[0.6rem] text-charcoal">
-            {badge}
+        {label && (
+          <span className="eyebrow pointer-events-none absolute left-4 top-4 text-[0.56rem] tracking-[0.3em] text-gold-ink md:left-5 md:top-5">
+            {label}
           </span>
         )}
 
-        <div className="absolute right-2 top-2 opacity-100 md:right-3 md:top-3 transition-opacity duration-500 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-          <WishlistButton productId={product.id} productName={product.name} />
+        <div className="absolute right-1 top-1 transition-opacity duration-500 md:right-2 md:top-2 can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
+          <WishlistButton productId={product.id} productName={product.name} variant="bare" />
         </div>
 
-        <Link
-          href={href}
-          tabIndex={-1}
-          aria-hidden
-          className="eyebrow absolute inset-x-0 bottom-0 hidden translate-y-full bg-cream/92 py-4 text-center text-[0.62rem] text-charcoal backdrop-blur-sm transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:translate-y-0 lg:block"
-        >
-          View the piece
-        </Link>
+        <QuickViewButton product={product} />
       </div>
 
-      <div className="mt-5 flex flex-col gap-2">
-        <p className="eyebrow text-[0.6rem] text-muted">{categoryLabel[product.category]}</p>
-        <h3 className="font-serif text-lg leading-snug md:text-xl">
-          <Link href={href} className="link-underline">
+      <div className="mt-6 flex flex-col items-center gap-2.5 text-center md:mt-7">
+        <p className={`eyebrow tracking-[0.24em] text-muted ${large ? "text-[0.7rem]" : "text-xs"}`}>{product.metal}</p>
+        <h3 className={`font-serif leading-snug ${large ? "text-[1.3rem] md:text-[1.5rem]" : "text-[1.1875rem] md:text-[1.25rem]"}`}>
+          <Link href={href} className="link-underline [--underline-color:var(--color-gold)]">
             {product.name}
           </Link>
         </h3>
-        <p className="text-sm tracking-wide text-charcoal/80">{formatPrice(product.price)}</p>
+        <span aria-hidden className="h-px w-8 scale-x-0 bg-gold transition-transform duration-700 ease-[var(--ease-luxe)] group-hover:scale-x-100" />
+        <p className={`tabular-nums tracking-wide text-charcoal/80 ${large ? "text-[0.95rem]" : "text-[0.85rem]"}`}>{formatPrice(product.price)}</p>
         {actions}
       </div>
     </article>

@@ -6,6 +6,7 @@ import MotionProvider from "@/components/layout/MotionProvider";
 import NavbarShell from "@/components/layout/NavbarShell";
 import { currentUser } from "@/auth";
 import { firstName } from "@/lib/account";
+import QuickViewProvider from "@/components/product/QuickViewProvider";
 import MiniCart from "@/components/store/MiniCart";
 import StoreProvider from "@/components/store/StoreProvider";
 import { getGoldQuote } from "@/lib/gold";
@@ -91,9 +92,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <StoreProvider catalog={catalog} signedIn={signedIn}>
             <NavbarShell announcement={<AnnouncementBar gold={gold} />} categories={categories} account={account} />
-            <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </main>
+            <QuickViewProvider>
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
+                {children}
+              </main>
+            </QuickViewProvider>
             <Footer />
             <MiniCart />
           </StoreProvider>

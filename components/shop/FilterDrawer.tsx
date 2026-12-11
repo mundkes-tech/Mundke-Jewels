@@ -3,24 +3,36 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FILTER_FACETS, SORT_OPTIONS, type Option, type ShopFilters, type SortValue } from "@/lib/catalog";
+import { METAL_OPTIONS, OCCASION_OPTIONS, PRICE_OPTIONS, type Option, type ShopFilters } from "@/lib/catalog";
 import { EASE_LUXE } from "@/lib/motion";
+import { matchesShopFilters, type FilterBasis } from "@/lib/match-filters";
 import { useIsClient } from "@/lib/use-is-client";
+import { useModal } from "@/lib/use-modal";
 
 interface FilterDrawerProps {
   open: boolean;
   onClose: () => void;
   filters: ShopFilters;
   onApply: (next: ShopFilters) => void;
+  /** The catalogue, already fetched for the page: lets "Show N pieces" update live with no new query. */
+  basis: FilterBasis[];
 }
 
-/** Full-height mobile drawer. Edits a draft; nothing changes until "Apply". */
-export default function FilterDrawer({ open, onClose, filters, onApply }: FilterDrawerProps) {
+/**
+ * The refined right-side filter sheet (same panel at every width: full-bleed
+ * on phones, a fixed max width from md): Metal, Occasion and Price only —
+ * Category lives in the tabs above and Sort is its own control in the bar,
+ * so neither duplicates here. Edits a draft; nothing changes until "Show N
+ * pieces" (which also previews the result live, over the already-fetched
+ * catalogue). Same focus trap / Escape / scroll-lock as the mini cart.
+ */
+export default function FilterDrawer({ open, onClose, filters, onApply, basis }: FilterDrawerProps) {
   const reduce = useReducedMotion();
   const isClient = useIsClient();
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<ShopFilters>(filters);
   const [prevOpen, setPrevOpen] = useState(open);
@@ -31,27 +43,19 @@ export default function FilterDrawer({ open, onClose, filters, onApply }: Filter
     if (open) setDraft(filters);
   }
 
-  useEffect(() => {
-    if (!open) return;
-    const trigger = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKey);
-      trigger?.focus();
-    };
-  }, [open, onClose]);
+  useModal(open, onClose, panelRef, closeRef);
 
   if (!isClient) return null;
+
+  const previewCount = basis.filter((item) => matchesShopFilters(item, draft)).length;
+  const clearedCount = basis.filter((item) =>
+    matchesShopFilters(item, { ...draft, metal: undefined, occasion: undefined, price: undefined }),
+  ).length;
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70] lg:hidden">
+        <div className="fixed inset-0 z-[70]">
           <motion.div
             aria-hidden
             className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
@@ -62,10 +66,12 @@ export default function FilterDrawer({ open, onClose, filters, onApply }: Filter
             onClick={onClose}
           />
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream"
+            tabIndex={-1}
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream outline-none"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -73,7 +79,7 @@ export default function FilterDrawer({ open, onClose, filters, onApply }: Filter
           >
             <div className="flex h-[var(--nav-h)] shrink-0 items-center justify-between border-b border-line px-6">
               <h2 id={titleId} className="eyebrow font-sans text-[0.68rem]">
-                Filter &amp; Sort
+                Filters
               </h2>
               <button
                 ref={closeRef}
@@ -88,37 +94,42 @@ export default function FilterDrawer({ open, onClose, filters, onApply }: Filter
 
             <div className="flex-1 overflow-y-auto px-6 pb-8">
               <PillGroup
-                label="Sort by"
-                options={SORT_OPTIONS}
-                value={draft.sort}
-                onChange={(v) => setDraft((d) => ({ ...d, sort: (v ?? "featured") as SortValue }))}
+                label="Metal"
+                options={METAL_OPTIONS}
+                value={draft.metal}
+                allowClear
+                onChange={(v) => setDraft((d) => ({ ...d, metal: v }))}
               />
-              {FILTER_FACETS.map((facet) => (
-                <PillGroup
-                  key={facet.key}
-                  label={facet.label}
-                  options={facet.options}
-                  value={draft[facet.key]}
-                  allowClear
-                  onChange={(v) => setDraft((d) => ({ ...d, [facet.key]: v }))}
-                />
-              ))}
+              <PillGroup
+                label="Occasion"
+                options={OCCASION_OPTIONS}
+                value={draft.occasion}
+                allowClear
+                onChange={(v) => setDraft((d) => ({ ...d, occasion: v }))}
+              />
+              <PillGroup
+                label="Price"
+                options={PRICE_OPTIONS}
+                value={draft.price}
+                allowClear
+                onChange={(v) => setDraft((d) => ({ ...d, price: v }))}
+              />
             </div>
 
             <div className="flex shrink-0 items-center gap-4 border-t border-line px-6 py-5">
               <button
                 type="button"
-                onClick={() => setDraft({ sort: "featured", q: draft.q })}
+                onClick={() => setDraft((d) => ({ ...d, metal: undefined, occasion: undefined, price: undefined }))}
                 className="eyebrow link-underline min-h-11 shrink-0 px-1 text-[0.62rem] text-muted"
               >
-                Clear all
+                Clear all{clearedCount !== previewCount ? ` (${clearedCount})` : ""}
               </button>
               <button
                 type="button"
                 onClick={() => onApply(draft)}
                 className="eyebrow h-14 flex-1 bg-maroon text-cream transition-colors duration-700 hover:bg-maroon-deep"
               >
-                Apply
+                Show {previewCount} {previewCount === 1 ? "piece" : "pieces"}
               </button>
             </div>
           </motion.div>
